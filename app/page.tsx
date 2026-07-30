@@ -314,7 +314,18 @@ export default function Home() {
 
                         <button
                           type="button"
-                          onClick={() => addToCart(item)}
+                          onClick={() =>
+                              addToCart({
+                                _id: item._id,
+                                title: item.title,
+                                price: item.price,
+                                image: item.image,
+                                quantity: 1,
+                                category: item.category,
+                                description: item.description,
+                                stock: item.stock,
+                              })
+                            }
                           disabled={outOfStock}
                           className="rounded-lg bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-400"
                         >
@@ -341,4 +352,4 @@ export default function Home() {
       </section>
     </main>
   );
-}
+};

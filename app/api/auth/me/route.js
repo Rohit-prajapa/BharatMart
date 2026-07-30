@@ -5,8 +5,16 @@ import jwt from "jsonwebtoken";
 import connectDB from "@/lib/db";
 import User from "@/models/user";
 
+// ==========================================
+// GET CURRENT LOGGED-IN USER
+// ==========================================
+
 export async function GET() {
   try {
+    // ========================================
+    // GET AUTH TOKEN
+    // ========================================
+
     const cookieStore = await cookies();
     const token = cookieStore.get("auth_token")?.value;
 
@@ -17,13 +25,23 @@ export async function GET() {
           authenticated: false,
           message: "Not logged in",
         },
-        { status: 401 },
+        {
+          status: 401,
+        },
       );
     }
+
+    // ========================================
+    // CHECK JWT SECRET
+    // ========================================
 
     if (!process.env.JWT_SECRET) {
       throw new Error("JWT_SECRET is missing");
     }
+
+    // ========================================
+    // VERIFY TOKEN
+    // ========================================
 
     let decoded;
 
@@ -36,9 +54,15 @@ export async function GET() {
           authenticated: false,
           message: "Invalid or expired token",
         },
-        { status: 401 },
+        {
+          status: 401,
+        },
       );
     }
+
+    // ========================================
+    // GET USER ID
+    // ========================================
 
     const userId = decoded.userId || decoded.id;
 
@@ -49,11 +73,21 @@ export async function GET() {
           authenticated: false,
           message: "User ID not found in token",
         },
-        { status: 401 },
+        {
+          status: 401,
+        },
       );
     }
 
+    // ========================================
+    // CONNECT DATABASE
+    // ========================================
+
     await connectDB();
+
+    // ========================================
+    // FIND USER
+    // ========================================
 
     const user = await User.findById(userId).select("name email role").lean();
 
@@ -64,21 +98,32 @@ export async function GET() {
           authenticated: false,
           message: "User not found",
         },
-        { status: 404 },
+        {
+          status: 404,
+        },
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      authenticated: true,
+    // ========================================
+    // SUCCESS
+    // ========================================
 
-      user: {
-        id: user._id.toString(),
-        name: user.name,
-        email: user.email,
-        role: user.role || "user",
+    return NextResponse.json(
+      {
+        success: true,
+        authenticated: true,
+
+        user: {
+          id: user._id.toString(),
+          name: user.name,
+          email: user.email,
+          role: user.role || "user",
+        },
       },
-    });
+      {
+        status: 200,
+      },
+    );
   } catch (error) {
     console.error("Get User Error:", error);
 
@@ -87,9 +132,12 @@ export async function GET() {
         success: false,
         authenticated: false,
         message: "Failed to get user",
+
         error: error instanceof Error ? error.message : String(error),
       },
-      { status: 500 },
+      {
+        status: 500,
+      },
     );
   }
 }

@@ -3,29 +3,50 @@ import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 
 import connectDB from "@/lib/db";
-import order from "@/models/order";
+import User from "@/models/user";
+import Order from "@/models/order";
+
+// ==========================================
+// GET ALL ORDERS - ADMIN ONLY
+// ==========================================
 
 export async function GET() {
   try {
-    await connectDB();
+    // ========================================
+    // READ COOKIES
+    // ========================================
 
     const cookieStore = await cookies();
 
     const token = cookieStore.get("auth_token")?.value;
 
+    // ========================================
+    // DEBUG: TOKEN NOT FOUND
+    // ========================================
+
     if (!token) {
       return NextResponse.json(
         {
           success: false,
-          message: "Please login first",
+          message: "ADMIN ROUTE TEST - auth_token missing",
         },
-        { status: 401 },
+        {
+          status: 401,
+        },
       );
     }
+
+    // ========================================
+    // CHECK JWT SECRET
+    // ========================================
 
     if (!process.env.JWT_SECRET) {
       throw new Error("JWT_SECRET is missing");
     }
+
+    // ========================================
+    // VERIFY TOKEN
+    // ========================================
 
     let decoded;
 
@@ -37,44 +58,116 @@ export async function GET() {
           success: false,
           message: "Invalid or expired token",
         },
-        { status: 401 },
+        {
+          status: 401,
+        },
       );
     }
 
-    if (decoded.role !== "admin") {
+    // ========================================
+    // GET USER ID
+    // ========================================
+
+    const userId = decoded.userId || decoded.id;
+
+    if (!userId) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "User ID not found in token",
+        },
+        {
+          status: 401,
+        },
+      );
+    }
+
+    // ========================================
+    // CONNECT DATABASE
+    // ========================================
+
+    await connectDB();
+
+    // ========================================
+    // FIND USER
+    // ========================================
+
+    const user = await User.findById(userId).select("name email role").lean();
+
+    if (!user) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "User not found",
+        },
+        {
+          status: 404,
+        },
+      );
+    }
+
+    // ========================================
+    // ADMIN CHECK
+    // ========================================
+
+    if (user.role !== "admin") {
       return NextResponse.json(
         {
           success: false,
           message: "Admin access required",
         },
-        { status: 403 },
+        {
+          status: 403,
+        },
       );
     }
 
-    const orders = await order
-      .find({})
-      .populate("user", "name email")
-      .sort({ createdAt: -1 })
+    // ========================================
+    // GET ALL ORDERS
+    // ========================================
+
+    const orders = await Order.find({})
+      .sort({
+        createdAt: -1,
+      })
       .lean();
+
+    // ========================================
+    // SUCCESS
+    // ========================================
 
     return NextResponse.json(
       {
         success: true,
+
+        admin: {
+          id: user._id.toString(),
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        },
+
         count: orders.length,
+
         orders,
       },
-      { status: 200 },
+      {
+        status: 200,
+      },
     );
   } catch (error) {
-    console.error("Admin Orders Error:", error);
+    console.error("Admin Orders API Error:", error);
 
     return NextResponse.json(
       {
         success: false,
-        message: "Failed to fetch orders",
+        message: "Failed to fetch admin orders",
+
         error: error instanceof Error ? error.message : String(error),
       },
-      { status: 500 },
+      {
+        status: 500,
+      },
     );
   }
 }

@@ -1,370 +1,278 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 
-interface OrderItem {
-  productId: string;
-  title: string;
-  price: number;
-  quantity: number;
-  image?: string;
+interface Admin {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
 }
 
-interface Order {
-  _id: string;
-
-  user?: {
-    name?: string;
-    email?: string;
-  };
-
-  customer?: {
-    fullName?: string;
-    email?: string;
-    phone?: string;
-    address?: string;
-    city?: string;
-    state?: string;
-    pincode?: string;
-  };
-
-  items: OrderItem[];
-
-  totalAmount: number;
-  paymentMethod: string;
-  paymentStatus: string;
-  orderStatus: string;
-  createdAt: string;
+interface DashboardData {
+  admin: Admin | null;
+  totalOrders: number;
+  totalProducts: number;
+  totalRevenue: number;
 }
 
-const statuses = ["placed", "confirmed", "shipped", "delivered", "cancelled"];
+export default function AdminDashboardPage() {
+  const [data, setData] = useState<DashboardData>({
+    admin: null,
+    totalOrders: 0,
+    totalProducts: 0,
+    totalRevenue: 0,
+  });
 
-export default function AdminPage() {
-  const router = useRouter();
-
-  const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
-  // Fetch all orders
+  // ==========================================
+  // LOAD DASHBOARD DATA
+  // ==========================================
+
   useEffect(() => {
-    const fetchOrders = async () => {
+    let cancelled = false;
+
+    async function loadDashboard() {
       try {
-        const response = await fetch("/api/admin/orders", {
-          cache: "no-store",
+        const [ordersResponse, productsResponse] = await Promise.all([
+          fetch("/api/admin/orders", {
+            credentials: "include",
+            cache: "no-store",
+          }),
+
+          fetch("/api/admin/products", {
+            credentials: "include",
+            cache: "no-store",
+          }),
+        ]);
+
+        const ordersData = await ordersResponse.json();
+        const productsData = await productsResponse.json();
+
+        if (!ordersResponse.ok || !ordersData.success) {
+          throw new Error(ordersData.message || "Failed to load orders");
+        }
+
+        if (!productsResponse.ok || !productsData.success) {
+          throw new Error(productsData.message || "Failed to load products");
+        }
+
+        if (cancelled) {
+          return;
+        }
+
+        const orders = ordersData.orders || [];
+        const products = productsData.products || [];
+
+        const revenue = orders
+          .filter(
+            (order: { orderStatus?: string }) =>
+              order.orderStatus !== "cancelled",
+          )
+          .reduce(
+            (
+              total: number,
+              order: {
+                totalAmount?: number;
+              },
+            ) => total + Number(order.totalAmount || 0),
+            0,
+          );
+
+        setData({
+          admin: ordersData.admin || null,
+          totalOrders: orders.length,
+          totalProducts: products.length,
+          totalRevenue: revenue,
         });
-
-        const data = await response.json();
-
-        if (response.status === 401) {
-          router.replace("/login");
-          return;
-        }
-
-        if (response.status === 403) {
-          router.replace("/");
-          return;
-        }
-
-        if (!response.ok || !data.success) {
-          throw new Error(data.message || "Failed to fetch orders");
-        }
-
-        setOrders(data.orders || []);
       } catch (error) {
-        console.error("Admin Orders Error:", error);
+        console.error("Dashboard Error:", error);
 
-        setError(
-          error instanceof Error ? error.message : "Failed to load orders",
-        );
+        if (!cancelled) {
+          setError(
+            error instanceof Error ? error.message : "Failed to load dashboard",
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
-    };
-
-    fetchOrders();
-  }, [router]);
-
-  // Update order status
-  const updateOrderStatus = async (orderId: string, newStatus: string) => {
-    try {
-      setUpdatingId(orderId);
-
-      const response = await fetch(`/api/admin/orders/${orderId}`, {
-        method: "PATCH",
-
-        headers: {
-          "Content-Type": "application/json",
-        },
-
-        body: JSON.stringify({
-          orderStatus: newStatus,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Failed to update order");
-      }
-
-      // Update UI immediately
-      setOrders((currentOrders) =>
-        currentOrders.map((currentOrder) =>
-          currentOrder._id === orderId
-            ? {
-                ...currentOrder,
-                orderStatus: newStatus,
-              }
-            : currentOrder,
-        ),
-      );
-    } catch (error) {
-      console.error("Update Status Error:", error);
-
-      alert(
-        error instanceof Error
-          ? error.message
-          : "Failed to update order status",
-      );
-    } finally {
-      setUpdatingId(null);
     }
-  };
+
+    void loadDashboard();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // ==========================================
+  // LOADING
+  // ==========================================
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-100">
-        <h2 className="text-xl font-semibold text-gray-800">
-          Loading Admin Dashboard...
-        </h2>
-      </main>
-    );
-  }
+      <main className="min-h-screen bg-gray-50 px-6 py-16">
+        <div className="mx-auto max-w-7xl text-center">
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-black" />
 
-  if (error) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-100">
-        <div className="rounded-xl bg-white p-8 shadow">
-          <h2 className="text-2xl font-bold text-red-600">Error</h2>
-
-          <p className="mt-2 text-gray-600">{error}</p>
+          <p className="mt-4 text-gray-600">Loading admin dashboard...</p>
         </div>
       </main>
     );
   }
-
-  const placedOrders = orders.filter(
-    (order) => order.orderStatus === "placed",
-  ).length;
-
-  const shippedOrders = orders.filter(
-    (order) => order.orderStatus === "shipped",
-  ).length;
-
-  const deliveredOrders = orders.filter(
-    (order) => order.orderStatus === "delivered",
-  ).length;
 
   return (
-    <main className="min-h-screen bg-gray-100 px-4 py-10 sm:px-6">
+    <main className="min-h-screen bg-gray-50 px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-7xl">
-        {/* Heading */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900">Admin Dashboard</h1>
+        {/* HEADER */}
 
-          <p className="mt-2 text-gray-600">
-            Manage BharatMart customer orders
+        <div className="mb-10">
+          <p className="text-sm font-semibold uppercase tracking-wider text-gray-500">
+            BharatMart
           </p>
+
+          <h1 className="mt-2 text-3xl font-bold text-gray-900 sm:text-4xl">
+            Admin Dashboard
+          </h1>
+
+          {data.admin && (
+            <p className="mt-2 text-gray-600">Welcome, {data.admin.name}</p>
+          )}
         </div>
 
-        {/* Statistics */}
-        <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-gray-500">Total Orders</p>
+        {/* ERROR */}
 
-            <p className="mt-2 text-3xl font-bold text-gray-900">
-              {orders.length}
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-gray-500">Placed</p>
-
-            <p className="mt-2 text-3xl font-bold text-gray-900">
-              {placedOrders}
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-gray-500">Shipped</p>
-
-            <p className="mt-2 text-3xl font-bold text-gray-900">
-              {shippedOrders}
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-gray-500">Delivered</p>
-
-            <p className="mt-2 text-3xl font-bold text-gray-900">
-              {deliveredOrders}
-            </p>
-          </div>
-        </div>
-
-        {/* Orders */}
-        {orders.length === 0 ? (
-          <div className="rounded-xl bg-white p-12 text-center shadow-sm">
-            <h2 className="text-2xl font-bold text-gray-800">No orders yet</h2>
-
-            <p className="mt-2 text-gray-500">
-              Customer orders will appear here.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {orders.map((order) => (
-              <div
-                key={order._id}
-                className="rounded-xl bg-white p-6 shadow-sm"
-              >
-                {/* Order Header */}
-                <div className="flex flex-col gap-5 border-b pb-5 lg:flex-row lg:items-center lg:justify-between">
-                  <div>
-                    <p className="text-xs font-medium uppercase text-gray-500">
-                      Order ID
-                    </p>
-
-                    <p className="mt-1 font-semibold text-gray-900">
-                      #{order._id}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-medium uppercase text-gray-500">
-                      Customer
-                    </p>
-
-                    <p className="mt-1 font-semibold text-gray-900">
-                      {order.customer?.fullName ||
-                        order.user?.name ||
-                        "Customer"}
-                    </p>
-
-                    <p className="text-sm text-gray-500">
-                      {order.customer?.email || order.user?.email || ""}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-medium uppercase text-gray-500">
-                      Total
-                    </p>
-
-                    <p className="mt-1 text-xl font-bold text-gray-900">
-                      ₹{order.totalAmount.toLocaleString("en-IN")}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-medium uppercase text-gray-500">
-                      Order Date
-                    </p>
-
-                    <p className="mt-1 font-medium text-gray-900">
-                      {new Date(order.createdAt).toLocaleDateString("en-IN")}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Products */}
-                <div className="mt-5">
-                  <h3 className="mb-3 font-bold text-gray-900">Products</h3>
-
-                  <div className="space-y-2">
-                    {order.items.map((item, index) => (
-                      <div
-                        key={`${item.productId}-${index}`}
-                        className="flex items-center justify-between rounded-lg bg-gray-50 p-3"
-                      >
-                        <div>
-                          <p className="font-medium text-gray-900">
-                            {item.title}
-                          </p>
-
-                          <p className="text-sm text-gray-500">
-                            Quantity: {item.quantity}
-                          </p>
-                        </div>
-
-                        <p className="font-semibold text-gray-900">
-                          ₹
-                          {(item.price * item.quantity).toLocaleString("en-IN")}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Payment */}
-                <div className="mt-5 flex flex-wrap gap-6 border-t pt-5">
-                  <div>
-                    <p className="text-xs uppercase text-gray-500">
-                      Payment Method
-                    </p>
-
-                    <p className="mt-1 font-semibold uppercase text-gray-900">
-                      {order.paymentMethod}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs uppercase text-gray-500">
-                      Payment Status
-                    </p>
-
-                    <p className="mt-1 font-semibold capitalize text-gray-900">
-                      {order.paymentStatus}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Status Control */}
-                <div className="mt-5 border-t pt-5">
-                  <label className="mb-2 block text-sm font-semibold text-gray-700">
-                    Order Status
-                  </label>
-
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    <select
-                      value={order.orderStatus}
-                      disabled={updatingId === order._id}
-                      onChange={(event) =>
-                        updateOrderStatus(order._id, event.target.value)
-                      }
-                      className="rounded-lg border border-gray-300 bg-white px-4 py-3 font-medium capitalize text-gray-900 outline-none focus:border-black disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {statuses.map((status) => (
-                        <option key={status} value={status}>
-                          {status.charAt(0).toUpperCase() + status.slice(1)}
-                        </option>
-                      ))}
-                    </select>
-
-                    {updatingId === order._id && (
-                      <p className="self-center text-sm font-medium text-gray-500">
-                        Updating...
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
+        {error && (
+          <div className="mb-8 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+            {error}
           </div>
         )}
+
+        {/* STAT CARDS */}
+
+        <div className="grid gap-6 md:grid-cols-3">
+          {/* PRODUCTS */}
+
+          <div className="rounded-2xl bg-white p-7 shadow-sm">
+            <div className="text-3xl">📦</div>
+
+            <p className="mt-5 text-sm font-medium text-gray-500">
+              Total Products
+            </p>
+
+            <p className="mt-2 text-4xl font-bold text-gray-900">
+              {data.totalProducts}
+            </p>
+          </div>
+
+          {/* ORDERS */}
+
+          <div className="rounded-2xl bg-white p-7 shadow-sm">
+            <div className="text-3xl">🛍️</div>
+
+            <p className="mt-5 text-sm font-medium text-gray-500">
+              Total Orders
+            </p>
+
+            <p className="mt-2 text-4xl font-bold text-gray-900">
+              {data.totalOrders}
+            </p>
+          </div>
+
+          {/* REVENUE */}
+
+          <div className="rounded-2xl bg-white p-7 shadow-sm">
+            <div className="text-3xl">💰</div>
+
+            <p className="mt-5 text-sm font-medium text-gray-500">
+              Total Revenue
+            </p>
+
+            <p className="mt-2 text-4xl font-bold text-gray-900">
+              ₹{data.totalRevenue.toLocaleString("en-IN")}
+            </p>
+          </div>
+        </div>
+
+        {/* MANAGEMENT */}
+
+        <div className="mt-10">
+          <h2 className="text-2xl font-bold text-gray-900">Management</h2>
+
+          <div className="mt-5 grid gap-6 md:grid-cols-2">
+            {/* PRODUCT MANAGEMENT */}
+
+            <Link
+              href="/admin/products"
+              className="group rounded-2xl bg-black p-8 text-white transition hover:-translate-y-1"
+            >
+              <div className="text-4xl">📦</div>
+
+              <h3 className="mt-5 text-2xl font-bold">Manage Products</h3>
+
+              <p className="mt-2 text-gray-300">
+                Add, edit, update stock and delete products.
+              </p>
+
+              <p className="mt-6 font-semibold">Open Product Management →</p>
+            </Link>
+
+            {/* ORDER MANAGEMENT */}
+
+            <Link
+              href="/admin/orders"
+              className="group rounded-2xl bg-white p-8 shadow-sm transition hover:-translate-y-1"
+            >
+              <div className="text-4xl">🛍️</div>
+
+              <h3 className="mt-5 text-2xl font-bold text-gray-900">
+                Manage Orders
+              </h3>
+
+              <p className="mt-2 text-gray-600">
+                View orders and update order/payment status.
+              </p>
+
+              <p className="mt-6 font-semibold text-gray-900">
+                Open Order Management →
+              </p>
+            </Link>
+          </div>
+        </div>
+
+        {/* QUICK ACTIONS */}
+
+        <div className="mt-10 rounded-2xl bg-white p-7 shadow-sm">
+          <h2 className="text-xl font-bold text-gray-900">Quick Actions</h2>
+
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link
+              href="/admin/products/add"
+              className="rounded-xl bg-black px-5 py-3 font-semibold text-white"
+            >
+              + Add Product
+            </Link>
+
+            <Link
+              href="/admin/products"
+              className="rounded-xl border border-gray-300 px-5 py-3 font-semibold text-gray-900"
+            >
+              View Products
+            </Link>
+
+            <Link
+              href="/admin/orders"
+              className="rounded-xl border border-gray-300 px-5 py-3 font-semibold text-gray-900"
+            >
+              View Orders
+            </Link>
+          </div>
+        </div>
       </div>
     </main>
   );

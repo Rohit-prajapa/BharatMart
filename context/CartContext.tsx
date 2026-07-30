@@ -9,285 +9,183 @@ import {
 } from "react";
 
 // ==========================================
-// PRODUCT TYPE
+// TYPES
 // ==========================================
 
-export interface Product {
+export interface CartItem {
   _id: string;
   title: string;
-  description: string;
   price: number;
-  category: string;
   image: string;
-  rating?: number;
+  quantity: number;
+  mrp?: number;
+  category?: string;
+  description?: string;
+  brand?: string;
   stock?: number;
 }
 
-// ==========================================
-// CART ITEM TYPE
-// ==========================================
-
-export interface CartItem extends Product {
-  quantity: number;
-}
-
-// ==========================================
-// CART CONTEXT TYPE
-// ==========================================
-
 interface CartContextType {
   cartItems: CartItem[];
-
-  addToCart: (product: Product) => void;
-
-  removeFromCart: (id: string) => void;
-
-  increaseQuantity: (id: string) => void;
-
-  decreaseQuantity: (id: string) => void;
-
+  addToCart: (product: CartItem) => void;
+  removeFromCart: (productId: string) => void;
+  increaseQuantity: (productId: string) => void;
+  decreaseQuantity: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
-
   cartCount: number;
-
   cartTotal: number;
-
   cartLoaded: boolean;
 }
 
 // ==========================================
-// CREATE CONTEXT
+// CONTEXT
 // ==========================================
 
-const CartContext =
-  createContext<CartContextType | undefined>(
-    undefined
-  );
+const CartContext = createContext<CartContextType | undefined>(undefined);
 
 // ==========================================
-// CART PROVIDER
+// PROVIDER
 // ==========================================
 
-export function CartProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  // Start empty on both server and client.
-  // This prevents hydration mismatch.
-  const [cartItems, setCartItems] =
-    useState<CartItem[]>([]);
-
-  const [cartLoaded, setCartLoaded] =
-    useState(false);
-
-  // ========================================
-  // LOAD CART FROM LOCAL STORAGE
-  // ========================================
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [cartLoaded, setCartLoaded] = useState(false);
 
   useEffect(() => {
     const loadCart = () => {
       try {
-        const savedCart =
-          localStorage.getItem("cart");
+        const savedCart = localStorage.getItem("bharatmart-cart");
 
         if (savedCart) {
-          const parsedCart =
-            JSON.parse(savedCart);
+          const parsedCart = JSON.parse(savedCart);
 
           if (Array.isArray(parsedCart)) {
             setCartItems(parsedCart);
           }
         }
       } catch (error) {
-        console.error(
-          "Failed to load cart:",
-          error
-        );
-
-        localStorage.removeItem("cart");
+        console.error("Failed to load cart:", error);
+        localStorage.removeItem("bharatmart-cart");
       }
 
       setCartLoaded(true);
     };
 
-    // Run after initial hydration.
-    const timer = window.setTimeout(
-      loadCart,
-      0
-    );
+    const timer = window.setTimeout(loadCart, 0);
 
     return () => {
       window.clearTimeout(timer);
     };
   }, []);
 
-  // ========================================
-  // SAVE CART TO LOCAL STORAGE
-  // ========================================
-
   useEffect(() => {
-    // Do not overwrite existing localStorage
-    // before the saved cart has been loaded.
     if (!cartLoaded) {
       return;
     }
 
     try {
-      localStorage.setItem(
-        "cart",
-        JSON.stringify(cartItems)
-      );
+      localStorage.setItem("bharatmart-cart", JSON.stringify(cartItems));
     } catch (error) {
-      console.error(
-        "Failed to save cart:",
-        error
-      );
+      console.error("Failed to save cart:", error);
     }
   }, [cartItems, cartLoaded]);
 
-  // ========================================
-  // ADD TO CART
-  // ========================================
+  const addToCart = (product: CartItem) => {
+    setCartItems((previousItems) => {
+      const existingProduct = previousItems.find(
+        (item) => item._id === product._id,
+      );
 
-  const addToCart = (
-    product: Product
-  ) => {
-    setCartItems((currentItems) => {
-      const existingItem =
-        currentItems.find(
-          (item) =>
-            item._id === product._id
-        );
-
-      // Product already exists
-      if (existingItem) {
-        return currentItems.map(
-          (item) =>
-            item._id === product._id
-              ? {
-                  ...item,
-                  quantity:
-                    item.quantity + 1,
-                }
-              : item
+      if (existingProduct) {
+        return previousItems.map((item) =>
+          item._id === product._id
+            ? {
+                ...item,
+                quantity: item.quantity + (product.quantity || 1),
+              }
+            : item,
         );
       }
 
-      // New product
       return [
-        ...currentItems,
+        ...previousItems,
         {
           ...product,
-          quantity: 1,
+          quantity: product.quantity || 1,
         },
       ];
     });
   };
 
-  // ========================================
-  // REMOVE FROM CART
-  // ========================================
-
-  const removeFromCart = (
-    id: string
-  ) => {
-    setCartItems((currentItems) =>
-      currentItems.filter(
-        (item) => item._id !== id
-      )
+  const removeFromCart = (productId: string) => {
+    setCartItems((previousItems) =>
+      previousItems.filter((item) => item._id !== productId),
     );
   };
 
-  // ========================================
-  // INCREASE QUANTITY
-  // ========================================
-
-  const increaseQuantity = (
-    id: string
-  ) => {
-    setCartItems((currentItems) =>
-      currentItems.map((item) => {
-        if (item._id !== id) {
-          return item;
-        }
-
-        // If stock exists, don't exceed it.
-        if (
-          item.stock !== undefined &&
-          item.quantity >= item.stock
-        ) {
-          return item;
-        }
-
-        return {
-          ...item,
-          quantity: item.quantity + 1,
-        };
-      })
+  const increaseQuantity = (productId: string) => {
+    setCartItems((previousItems) =>
+      previousItems.map((item) =>
+        item._id === productId
+          ? {
+              ...item,
+              quantity: item.quantity + 1,
+            }
+          : item,
+      ),
     );
   };
 
-  // ========================================
-  // DECREASE QUANTITY
-  // ========================================
-
-  const decreaseQuantity = (
-    id: string
-  ) => {
-    setCartItems((currentItems) =>
-      currentItems
+  const decreaseQuantity = (productId: string) => {
+    setCartItems((previousItems) =>
+      previousItems
         .map((item) =>
-          item._id === id
+          item._id === productId
             ? {
                 ...item,
-                quantity:
-                  item.quantity - 1,
+                quantity: item.quantity - 1,
               }
-            : item
+            : item,
         )
-        .filter(
-          (item) =>
-            item.quantity > 0
-        )
+        .filter((item) => item.quantity > 0),
     );
   };
 
-  // ========================================
-  // CLEAR CART
-  // ========================================
+  const updateQuantity = (productId: string, quantity: number) => {
+    if (quantity <= 0) {
+      removeFromCart(productId);
+      return;
+    }
+
+    setCartItems((previousItems) =>
+      previousItems.map((item) =>
+        item._id === productId
+          ? {
+              ...item,
+              quantity,
+            }
+          : item,
+      ),
+    );
+  };
 
   const clearCart = () => {
     setCartItems([]);
+
+    try {
+      localStorage.removeItem("bharatmart-cart");
+    } catch (error) {
+      console.error("Failed to clear cart:", error);
+    }
   };
 
-  // ========================================
-  // CART COUNT
-  // ========================================
+  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
 
-  const cartCount =
-    cartItems.reduce(
-      (total, item) =>
-        total + item.quantity,
-      0
-    );
-
-  // ========================================
-  // CART TOTAL
-  // ========================================
-
-  const cartTotal =
-    cartItems.reduce(
-      (total, item) =>
-        total +
-        item.price *
-          item.quantity,
-      0
-    );
-
-  // ========================================
-  // PROVIDER
-  // ========================================
+  const cartTotal = cartItems.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0,
+  );
 
   return (
     <CartContext.Provider
@@ -297,6 +195,7 @@ export function CartProvider({
         removeFromCart,
         increaseQuantity,
         decreaseQuantity,
+        updateQuantity,
         clearCart,
         cartCount,
         cartTotal,
@@ -309,17 +208,14 @@ export function CartProvider({
 }
 
 // ==========================================
-// USE CART HOOK
+// CUSTOM HOOK
 // ==========================================
 
 export function useCart() {
-  const context =
-    useContext(CartContext);
+  const context = useContext(CartContext);
 
-  if (context === undefined) {
-    throw new Error(
-      "useCart must be used inside CartProvider"
-    );
+  if (!context) {
+    throw new Error("useCart must be used inside CartProvider");
   }
 
   return context;
