@@ -2,12 +2,16 @@ import connectDB from "@/lib/db";
 import Product from "@/models/product";
 
 const products = [
+  // ==========================================
+  // FOOTWEAR
+  // ==========================================
+
   {
     title: "Nike Running Shoes",
     description: "Lightweight running shoes designed for everyday comfort.",
     price: 4999,
     category: "Footwear",
-    image: "https://picsum.photos/500/500?random=1",
+    image: "/products/nike-running-shoes.png",
     stock: 20,
     rating: 4.5,
   },
@@ -16,7 +20,7 @@ const products = [
     description: "Stylish white sneakers suitable for casual everyday wear.",
     price: 2999,
     category: "Footwear",
-    image: "https://picsum.photos/500/500?random=2",
+    image: "/products/classic-white-sneakers.png",
     stock: 18,
     rating: 4.3,
   },
@@ -25,7 +29,7 @@ const products = [
     description: "Comfortable sports shoes for running and gym workouts.",
     price: 3499,
     category: "Footwear",
-    image: "https://picsum.photos/500/500?random=3",
+    image: "/products/sports-running-shoes.png",
     stock: 15,
     rating: 4.4,
   },
@@ -34,7 +38,7 @@ const products = [
     description: "Premium casual loafers with a comfortable fit.",
     price: 2499,
     category: "Footwear",
-    image: "https://picsum.photos/500/500?random=4",
+    image: "/products/casual-loafers.png",
     stock: 12,
     rating: 4.1,
   },
@@ -43,17 +47,21 @@ const products = [
     description: "Elegant formal shoes suitable for office and events.",
     price: 3999,
     category: "Footwear",
-    image: "https://picsum.photos/500/500?random=5",
+    image: "/products/leather-formal-shoes.png",
     stock: 10,
     rating: 4.5,
   },
+
+  // ==========================================
+  // CLOTHING
+  // ==========================================
 
   {
     title: "Men's Cotton T-Shirt",
     description: "Soft cotton t-shirt designed for comfortable daily wear.",
     price: 799,
     category: "Clothing",
-    image: "https://picsum.photos/500/500?random=6",
+    image: "/products/cotton-tshirt.png",
     stock: 35,
     rating: 4.2,
   },
@@ -62,7 +70,7 @@ const products = [
     description: "Modern oversized t-shirt with a relaxed fit.",
     price: 999,
     category: "Clothing",
-    image: "https://picsum.photos/500/500?random=7",
+    image: "/products/oversized-black-tshirt.png",
     stock: 25,
     rating: 4.4,
   },
@@ -71,7 +79,7 @@ const products = [
     description: "Classic denim jacket for a stylish casual look.",
     price: 2499,
     category: "Clothing",
-    image: "https://picsum.photos/500/500?random=8",
+    image: "/products/denim-jacket.png",
     stock: 14,
     rating: 4.6,
   },
@@ -80,7 +88,7 @@ const products = [
     description: "Comfortable slim-fit denim jeans for everyday use.",
     price: 1899,
     category: "Clothing",
-    image: "https://picsum.photos/500/500?random=9",
+    image: "/products/slim-fit-jeans.png",
     stock: 22,
     rating: 4.3,
   },
@@ -89,17 +97,21 @@ const products = [
     description: "Warm and comfortable hoodie for casual outfits.",
     price: 1599,
     category: "Clothing",
-    image: "https://picsum.photos/500/500?random=10",
+    image: "/products/casual-hoodie.png",
     stock: 20,
     rating: 4.5,
   },
+
+  // ==========================================
+  // ELECTRONICS
+  // ==========================================
 
   {
     title: "Smart Watch Pro",
     description: "Smartwatch with fitness tracking and phone notifications.",
     price: 4999,
     category: "Electronics",
-    image: "https://picsum.photos/500/500?random=11",
+    image: "/products/smart-watch.png",
     stock: 16,
     rating: 4.5,
   },
@@ -108,7 +120,7 @@ const products = [
     description: "Wireless over-ear headphones with powerful stereo sound.",
     price: 2999,
     category: "Electronics",
-    image: "https://picsum.photos/500/500?random=12",
+    image: "/products/wireless-headphones.png",
     stock: 18,
     rating: 4.4,
   },
@@ -117,7 +129,7 @@ const products = [
     description: "Portable Bluetooth speaker with rich and clear audio.",
     price: 1999,
     category: "Electronics",
-    image: "https://picsum.photos/500/500?random=13",
+    image: "/products/bluetooth-speaker.png",
     stock: 21,
     rating: 4.3,
   },
@@ -126,7 +138,7 @@ const products = [
     description: "Compact wireless earbuds with charging case.",
     price: 2499,
     category: "Electronics",
-    image: "https://picsum.photos/500/500?random=14",
+    image: "/products/wireless-earbuds.png",
     stock: 30,
     rating: 4.5,
   },
@@ -135,7 +147,7 @@ const products = [
     description: "Ergonomic gaming mouse with adjustable DPI.",
     price: 1299,
     category: "Electronics",
-    image: "https://picsum.photos/500/500?random=15",
+    image: "/products/gaming-mouse.png",
     stock: 24,
     rating: 4.4,
   },
@@ -144,7 +156,7 @@ const products = [
     description: "Mechanical keyboard designed for gaming and productivity.",
     price: 3499,
     category: "Electronics",
-    image: "https://picsum.photos/500/500?random=16",
+    image: "/products/mechanical-keyboard.png",
     stock: 13,
     rating: 4.6,
   },
@@ -153,7 +165,7 @@ const products = [
     description: "High-capacity portable power bank with fast charging.",
     price: 1799,
     category: "Electronics",
-    image: "https://picsum.photos/500/500?random=17",
+    image: "/products/power-bank.png",
     stock: 28,
     rating: 4.3,
   },
@@ -162,7 +174,7 @@ const products = [
     description: "Compact fast charger for smartphones and other devices.",
     price: 999,
     category: "Electronics",
-    image: "https://picsum.photos/500/500?random=18",
+    image: "/products/usb-c-charger.png",
     stock: 40,
     rating: 4.2,
   },
@@ -171,7 +183,7 @@ const products = [
     description: "Adjustable laptop stand for a comfortable workspace.",
     price: 1499,
     category: "Electronics",
-    image: "https://picsum.photos/500/500?random=19",
+    image: "/products/laptop-stand.png",
     stock: 19,
     rating: 4.5,
   },
@@ -180,17 +192,21 @@ const products = [
     description: "Full HD webcam suitable for meetings and online classes.",
     price: 2299,
     category: "Electronics",
-    image: "https://picsum.photos/500/500?random=20",
+    image: "/products/webcam.png",
     stock: 15,
     rating: 4.3,
   },
+
+  // ==========================================
+  // ACCESSORIES
+  // ==========================================
 
   {
     title: "Leather Backpack",
     description: "Spacious backpack for college, office, and travel.",
     price: 2199,
     category: "Accessories",
-    image: "https://picsum.photos/500/500?random=21",
+    image: "/products/leather-backpack.png",
     stock: 18,
     rating: 4.5,
   },
@@ -199,7 +215,7 @@ const products = [
     description: "Durable travel backpack with multiple storage compartments.",
     price: 2699,
     category: "Accessories",
-    image: "https://picsum.photos/500/500?random=22",
+    image: "/products/travel-backpack.png",
     stock: 14,
     rating: 4.6,
   },
@@ -208,7 +224,7 @@ const products = [
     description: "Slim wallet with multiple card and cash compartments.",
     price: 799,
     category: "Accessories",
-    image: "https://picsum.photos/500/500?random=23",
+    image: "/products/mens-wallet.png",
     stock: 32,
     rating: 4.2,
   },
@@ -217,7 +233,7 @@ const products = [
     description: "Stylish sunglasses with polarized UV-protection lenses.",
     price: 1299,
     category: "Accessories",
-    image: "https://picsum.photos/500/500?random=24",
+    image: "/products/polarized-sunglasses.png",
     stock: 25,
     rating: 4.4,
   },
@@ -226,7 +242,7 @@ const products = [
     description: "Elegant wrist watch suitable for casual and formal wear.",
     price: 2999,
     category: "Accessories",
-    image: "https://picsum.photos/500/500?random=25",
+    image: "/products/classic-wrist-watch.png",
     stock: 17,
     rating: 4.5,
   },
@@ -235,7 +251,7 @@ const products = [
     description: "Protective backpack with a dedicated laptop compartment.",
     price: 1999,
     category: "Accessories",
-    image: "https://picsum.photos/500/500?random=26",
+    image: "/products/laptop-backpack.png",
     stock: 20,
     rating: 4.4,
   },
@@ -244,7 +260,7 @@ const products = [
     description: "Lightweight adjustable cap for sports and casual wear.",
     price: 599,
     category: "Accessories",
-    image: "https://picsum.photos/500/500?random=27",
+    image: "/products/sports-cap.png",
     stock: 30,
     rating: 4.1,
   },
@@ -253,17 +269,21 @@ const products = [
     description: "Large duffel bag ideal for travel and gym use.",
     price: 1799,
     category: "Accessories",
-    image: "https://picsum.photos/500/500?random=28",
+    image: "/products/travel-duffel-bag.png",
     stock: 16,
     rating: 4.3,
   },
+
+  // ==========================================
+  // HOME
+  // ==========================================
 
   {
     title: "Coffee Mug",
     description: "Ceramic coffee mug with a clean modern design.",
     price: 399,
     category: "Home",
-    image: "https://picsum.photos/500/500?random=29",
+    image: "/products/coffee-mug.png",
     stock: 45,
     rating: 4.2,
   },
@@ -272,7 +292,7 @@ const products = [
     description: "Modern table lamp suitable for study and work desks.",
     price: 1299,
     category: "Home",
-    image: "https://picsum.photos/500/500?random=30",
+    image: "/products/table-lamp.png",
     stock: 18,
     rating: 4.4,
   },
@@ -281,7 +301,7 @@ const products = [
     description: "Minimal wall clock designed for modern interiors.",
     price: 899,
     category: "Home",
-    image: "https://picsum.photos/500/500?random=31",
+    image: "/products/wall-clock.png",
     stock: 20,
     rating: 4.1,
   },
@@ -290,7 +310,7 @@ const products = [
     description: "Reusable stainless-steel water bottle for everyday use.",
     price: 699,
     category: "Home",
-    image: "https://picsum.photos/500/500?random=32",
+    image: "/products/water-bottle.png",
     stock: 35,
     rating: 4.5,
   },
@@ -299,7 +319,7 @@ const products = [
     description: "Compact organizer for stationery and desk accessories.",
     price: 599,
     category: "Home",
-    image: "https://picsum.photos/500/500?random=33",
+    image: "/products/desk-organizer.png",
     stock: 26,
     rating: 4.2,
   },
@@ -308,7 +328,7 @@ const products = [
     description: "Adjustable LED desk lamp with multiple brightness levels.",
     price: 1599,
     category: "Home",
-    image: "https://picsum.photos/500/500?random=34",
+    image: "/products/led-desk-lamp.png",
     stock: 19,
     rating: 4.6,
   },
@@ -317,17 +337,21 @@ const products = [
     description: "Artificial decorative plant for desks and living spaces.",
     price: 499,
     category: "Home",
-    image: "https://picsum.photos/500/500?random=35",
+    image: "/products/decorative-plant.png",
     stock: 28,
     rating: 4.3,
   },
+
+  // ==========================================
+  // FITNESS
+  // ==========================================
 
   {
     title: "Yoga Mat",
     description: "Comfortable non-slip yoga mat for home workouts.",
     price: 999,
     category: "Fitness",
-    image: "https://picsum.photos/500/500?random=36",
+    image: "/products/yoga-mat.png",
     stock: 22,
     rating: 4.5,
   },
@@ -336,7 +360,7 @@ const products = [
     description: "Dumbbell set suitable for strength training at home.",
     price: 2499,
     category: "Fitness",
-    image: "https://picsum.photos/500/500?random=37",
+    image: "/products/dumbbell-set.png",
     stock: 12,
     rating: 4.6,
   },
@@ -345,7 +369,7 @@ const products = [
     description: "Adjustable skipping rope for cardio and fitness workouts.",
     price: 499,
     category: "Fitness",
-    image: "https://picsum.photos/500/500?random=38",
+    image: "/products/skipping-rope.png",
     stock: 40,
     rating: 4.2,
   },
@@ -354,7 +378,7 @@ const products = [
     description: "Comfortable workout gloves with enhanced grip.",
     price: 699,
     category: "Fitness",
-    image: "https://picsum.photos/500/500?random=39",
+    image: "/products/gym-gloves.png",
     stock: 25,
     rating: 4.3,
   },
@@ -363,17 +387,21 @@ const products = [
     description: "Resistance band set for strength and mobility exercises.",
     price: 799,
     category: "Fitness",
-    image: "https://picsum.photos/500/500?random=40",
+    image: "/products/resistance-bands.png",
     stock: 32,
     rating: 4.4,
   },
+
+  // ==========================================
+  // STATIONERY
+  // ==========================================
 
   {
     title: "Notebook Set",
     description: "Premium notebook set for study, notes, and journaling.",
     price: 499,
     category: "Stationery",
-    image: "https://picsum.photos/500/500?random=41",
+    image: "/products/notebook-set.png",
     stock: 50,
     rating: 4.3,
   },
@@ -382,7 +410,7 @@ const products = [
     description: "Smooth-writing gel pen set for students and professionals.",
     price: 299,
     category: "Stationery",
-    image: "https://picsum.photos/500/500?random=42",
+    image: "/products/gel-pen-set.png",
     stock: 60,
     rating: 4.2,
   },
@@ -391,7 +419,7 @@ const products = [
     description: "Daily study planner for organizing tasks and schedules.",
     price: 399,
     category: "Stationery",
-    image: "https://picsum.photos/500/500?random=43",
+    image: "/products/study-planner.png",
     stock: 40,
     rating: 4.5,
   },
@@ -400,7 +428,7 @@ const products = [
     description: "Compact pencil case with multiple storage sections.",
     price: 349,
     category: "Stationery",
-    image: "https://picsum.photos/500/500?random=44",
+    image: "/products/pencil-case.png",
     stock: 36,
     rating: 4.1,
   },
@@ -409,17 +437,21 @@ const products = [
     description: "Scientific calculator suitable for students and engineers.",
     price: 999,
     category: "Stationery",
-    image: "https://picsum.photos/500/500?random=45",
+    image: "/products/scientific-calculator.png",
     stock: 24,
     rating: 4.6,
   },
+
+  // ==========================================
+  // MOBILE ACCESSORIES
+  // ==========================================
 
   {
     title: "Phone Case",
     description: "Protective smartphone case with a slim and durable design.",
     price: 499,
     category: "Mobile Accessories",
-    image: "https://picsum.photos/500/500?random=46",
+    image: "/products/phone-case.png",
     stock: 45,
     rating: 4.2,
   },
@@ -428,7 +460,7 @@ const products = [
     description: "Portable tripod for mobile photography and video recording.",
     price: 899,
     category: "Mobile Accessories",
-    image: "https://picsum.photos/500/500?random=47",
+    image: "/products/mobile-tripod.png",
     stock: 27,
     rating: 4.4,
   },
@@ -437,7 +469,7 @@ const products = [
     description: "Fast wireless charging pad for compatible smartphones.",
     price: 1299,
     category: "Mobile Accessories",
-    image: "https://picsum.photos/500/500?random=48",
+    image: "/products/wireless-charger.png",
     stock: 21,
     rating: 4.3,
   },
@@ -446,7 +478,7 @@ const products = [
     description: "Durable Type-C cable supporting fast charging and data.",
     price: 399,
     category: "Mobile Accessories",
-    image: "https://picsum.photos/500/500?random=49",
+    image: "/products/usb-c-cable.png",
     stock: 55,
     rating: 4.4,
   },
@@ -455,20 +487,26 @@ const products = [
     description: "Adjustable desktop phone stand for hands-free viewing.",
     price: 499,
     category: "Mobile Accessories",
-    image: "https://picsum.photos/500/500?random=50",
+    image: "/products/mobile-phone-stand.png",
     stock: 38,
     rating: 4.3,
   },
 ];
 
+// ==========================================
+// SEED API
+// ==========================================
+
 export async function GET() {
   try {
     await connectDB();
 
-    // Delete old products
+    console.log("Deleting old products...");
+
     await Product.deleteMany({});
 
-    // Add 50 new products
+    console.log("Inserting products with local images...");
+
     const createdProducts = await Product.insertMany(products);
 
     return Response.json(
@@ -479,7 +517,7 @@ export async function GET() {
       },
       {
         status: 201,
-      }
+      },
     );
   } catch (error) {
     console.error("Seed Error:", error);
@@ -488,11 +526,11 @@ export async function GET() {
       {
         success: false,
         message: "Failed to seed products",
-        error: error.message,
+        error: error instanceof Error ? error.message : String(error),
       },
       {
         status: 500,
-      }
+      },
     );
   }
 }

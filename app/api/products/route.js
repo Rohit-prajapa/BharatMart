@@ -23,9 +23,7 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
 
     const search = searchParams.get("search")?.trim() || "";
-
     const category = searchParams.get("category")?.trim() || "";
-
     const sort = searchParams.get("sort")?.trim() || "";
 
     // ========================================
@@ -42,19 +40,19 @@ export async function GET(request) {
       filter.$or = [
         {
           title: {
-            $regex: search,
+            $regex: escapeRegex(search),
             $options: "i",
           },
         },
         {
           description: {
-            $regex: search,
+            $regex: escapeRegex(search),
             $options: "i",
           },
         },
         {
           category: {
-            $regex: search,
+            $regex: escapeRegex(search),
             $options: "i",
           },
         },
@@ -131,13 +129,9 @@ export async function GET(request) {
     return NextResponse.json(
       {
         success: true,
-
         count: products.length,
-
         products,
-
         categories,
-
         filters: {
           search,
           category,
@@ -154,9 +148,7 @@ export async function GET(request) {
     return NextResponse.json(
       {
         success: false,
-
         message: "Failed to fetch products",
-
         error: error instanceof Error ? error.message : String(error),
       },
       {

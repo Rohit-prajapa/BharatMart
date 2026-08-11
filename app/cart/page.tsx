@@ -10,7 +10,7 @@ import { useCart } from "@/context/CartContext";
 
 const FREE_SHIPPING_THRESHOLD = 499;
 const STANDARD_SHIPPING_FEE = 49;
-const TAX_RATE = 0.05; // 5% estimated tax
+const TAX_RATE = 0.05;
 
 interface Coupon {
   code: string;
@@ -57,6 +57,7 @@ function formatINR(amount: number) {
 function getEstimatedDelivery() {
   const start = new Date();
   const end = new Date();
+
   start.setDate(start.getDate() + 3);
   end.setDate(end.getDate() + 6);
 
@@ -65,10 +66,10 @@ function getEstimatedDelivery() {
     month: "short",
   };
 
-  return `${start.toLocaleDateString("en-IN", options)} - ${end.toLocaleDateString(
+  return `${start.toLocaleDateString(
     "en-IN",
     options,
-  )}`;
+  )} - ${end.toLocaleDateString("en-IN", options)}`;
 }
 
 // ==========================================
@@ -88,6 +89,7 @@ export default function CartPage() {
 
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
+
   const [couponMessage, setCouponMessage] = useState<{
     type: "success" | "error";
     text: string;
@@ -106,6 +108,7 @@ export default function CartPage() {
       if (item.mrp && item.mrp > item.price) {
         return sum + (item.mrp - item.price) * item.quantity;
       }
+
       return sum;
     }, 0);
   }, [cartItems]);
@@ -115,6 +118,7 @@ export default function CartPage() {
 
     if (appliedCoupon.type === "percent") {
       const raw = (subtotal * appliedCoupon.value) / 100;
+
       return appliedCoupon.maxDiscount
         ? Math.min(raw, appliedCoupon.maxDiscount)
         : raw;
@@ -144,6 +148,13 @@ export default function CartPage() {
     0,
   );
 
+  const totalOrderSavings = totalSavings + discount;
+
+  const shippingProgress = Math.min(
+    ((subtotal - discount) / FREE_SHIPPING_THRESHOLD) * 100,
+    100,
+  );
+
   // ========================================
   // COUPON HANDLERS
   // ========================================
@@ -152,14 +163,20 @@ export default function CartPage() {
     const code = couponInput.trim().toUpperCase();
 
     if (!code) {
-      setCouponMessage({ type: "error", text: "Please enter a coupon code." });
+      setCouponMessage({
+        type: "error",
+        text: "Please enter a coupon code.",
+      });
       return;
     }
 
     const match = AVAILABLE_COUPONS.find((c) => c.code === code);
 
     if (!match) {
-      setCouponMessage({ type: "error", text: "Invalid coupon code." });
+      setCouponMessage({
+        type: "error",
+        text: "Invalid coupon code.",
+      });
       return;
     }
 
@@ -174,6 +191,7 @@ export default function CartPage() {
     }
 
     setAppliedCoupon(match);
+
     setCouponMessage({
       type: "success",
       text: `"${match.code}" applied — ${match.description}.`,
@@ -216,10 +234,16 @@ export default function CartPage() {
     );
   }
 
+  // ========================================
+  // MAIN CART
+  // ========================================
+
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:py-10">
       <div className="mx-auto max-w-7xl">
-        {/* Heading */}
+        {/* =====================================
+            HEADING
+        ====================================== */}
 
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -240,36 +264,46 @@ export default function CartPage() {
           </div>
         </div>
 
+        {/* =====================================
+            MAIN GRID
+        ====================================== */}
+
         <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
-          {/* =========================
+          {/* ===================================
               CART PRODUCTS
-          ========================== */}
+          ==================================== */}
 
           <div className="space-y-4 lg:col-span-2">
             {cartItems.map((item, index) => {
               const hasDiscount = item.mrp && item.mrp > item.price;
+
               const discountPercent = hasDiscount
                 ? Math.round(((item.mrp! - item.price) / item.mrp!) * 100)
                 : 0;
+
               const lowStock =
                 item.stock !== undefined && item.stock > 0 && item.stock <= 5;
+
               const outOfStockForQty =
                 item.stock !== undefined && item.quantity >= item.stock;
 
               return (
                 <div
                   key={item._id}
-                  style={{ animationDelay: `${index * 60}ms` }}
-                  className="group flex animate-[fadeIn_0.4s_ease-out_backwards] flex-col gap-5 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100 transition hover:shadow-md sm:flex-row"
+                  style={{
+                    animationDelay: `${index * 60}ms`,
+                  }}
+                  className="group flex animate-[fadeIn_0.4s_ease-out_backwards] flex-col gap-5 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100 transition duration-300 hover:-translate-y-0.5 hover:shadow-md sm:flex-row"
                 >
-                  {/* Image */}
+                  {/* IMAGE */}
 
                   <div className="relative flex h-40 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-50 sm:w-40">
                     {hasDiscount && (
-                      <span className="absolute left-2 top-2 rounded-full bg-orange-500 px-2 py-0.5 text-[11px] font-bold text-white">
+                      <span className="absolute left-2 top-2 z-10 rounded-full bg-orange-500 px-2 py-0.5 text-[11px] font-bold text-white">
                         {discountPercent}% OFF
                       </span>
                     )}
+
                     <img
                       src={item.image}
                       alt={item.title}
@@ -277,7 +311,7 @@ export default function CartPage() {
                     />
                   </div>
 
-                  {/* Information */}
+                  {/* INFORMATION */}
 
                   <div className="flex flex-1 flex-col justify-between">
                     <div>
@@ -287,6 +321,7 @@ export default function CartPage() {
                             {item.category}
                           </span>
                         )}
+
                         {item.brand && (
                           <span className="text-xs font-medium text-gray-400">
                             {item.brand}
@@ -308,6 +343,7 @@ export default function CartPage() {
                         <p className="text-xl font-bold text-gray-900">
                           {formatINR(item.price)}
                         </p>
+
                         {hasDiscount && (
                           <p className="text-sm text-gray-400 line-through">
                             {formatINR(item.mrp!)}
@@ -322,45 +358,72 @@ export default function CartPage() {
                       )}
                     </div>
 
-                    {/* Quantity + Remove */}
+                    {/* =================================
+                        QUANTITY + REMOVE
+                    ================================== */}
 
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-                      <div className="flex items-center overflow-hidden rounded-lg border border-gray-300">
+                      {/* QUANTITY CONTROL */}
+
+                      <div className="flex w-fit items-center overflow-hidden rounded-xl border border-gray-200 bg-gray-50 shadow-sm">
+                        {/* MINUS */}
+
                         <button
                           type="button"
                           onClick={() => decreaseQuantity(item._id)}
-                          className="px-3.5 py-1.5 text-lg font-bold text-gray-700 transition hover:bg-gray-100 active:scale-95"
-                          aria-label="Decrease quantity"
+                          disabled={item.quantity <= 1}
+                          className="flex h-10 w-10 items-center justify-center text-lg font-bold text-gray-700 transition-all duration-200 hover:bg-white hover:text-orange-600 active:scale-90 disabled:cursor-not-allowed disabled:opacity-30"
+                          aria-label={`Decrease quantity of ${item.title}`}
                         >
                           −
                         </button>
 
-                        <span className="min-w-10 px-2 text-center font-semibold text-gray-900">
-                          {item.quantity}
-                        </span>
+                        {/* QUANTITY */}
+
+                        <div className="flex h-10 min-w-12 items-center justify-center border-x border-gray-200 bg-white px-3">
+                          <span className="text-sm font-bold text-gray-900">
+                            {item.quantity}
+                          </span>
+                        </div>
+
+                        {/* PLUS */}
 
                         <button
                           type="button"
                           onClick={() => increaseQuantity(item._id)}
                           disabled={outOfStockForQty}
-                          className="px-3.5 py-1.5 text-lg font-bold text-gray-700 transition hover:bg-gray-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-30"
-                          aria-label="Increase quantity"
+                          className="flex h-10 w-10 items-center justify-center text-lg font-bold text-gray-700 transition-all duration-200 hover:bg-white hover:text-orange-600 active:scale-90 disabled:cursor-not-allowed disabled:opacity-30"
+                          aria-label={`Increase quantity of ${item.title}`}
                         >
                           +
                         </button>
                       </div>
 
+                      {/* REMOVE */}
+
                       <button
                         type="button"
                         onClick={() => removeFromCart(item._id)}
-                        className="text-sm font-semibold text-red-600 transition hover:text-red-800"
+                        className="group/remove flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-red-500 transition-all duration-200 hover:bg-red-50 hover:text-red-700 active:scale-95"
                       >
-                        Remove
+                        <span className="text-base transition-transform duration-200 group-hover/remove:scale-110">
+                          🗑️
+                        </span>
+
+                        <span>Remove</span>
                       </button>
                     </div>
+
+                    {/* STOCK FEEDBACK */}
+
+                    {outOfStockForQty && item.stock !== undefined && (
+                      <p className="mt-2 text-xs font-medium text-amber-600">
+                        ⚠️ Maximum available quantity is {item.stock}
+                      </p>
+                    )}
                   </div>
 
-                  {/* Item Subtotal */}
+                  {/* ITEM SUBTOTAL */}
 
                   <div className="flex flex-row items-center justify-between border-t border-gray-100 pt-3 sm:flex-col sm:items-end sm:justify-start sm:border-0 sm:pt-0 sm:text-right">
                     <p className="text-xs text-gray-500">Subtotal</p>
@@ -373,7 +436,9 @@ export default function CartPage() {
               );
             })}
 
-            {/* Bottom Buttons */}
+            {/* =================================
+                BOTTOM BUTTONS
+            ================================== */}
 
             <div className="flex flex-wrap justify-between gap-3 pt-2">
               <Link
@@ -386,19 +451,21 @@ export default function CartPage() {
               <button
                 type="button"
                 onClick={clearCart}
-                className="rounded-lg border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                className="rounded-lg border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 active:scale-95"
               >
                 Clear Cart
               </button>
             </div>
           </div>
 
-          {/* =========================
-              ORDER SUMMARY
-          ========================== */}
+          {/* ===================================
+              RIGHT SIDEBAR
+          ==================================== */}
 
           <div className="space-y-4 lg:sticky lg:top-24">
-            {/* Coupon Card */}
+            {/* =================================
+                COUPON CARD
+            ================================== */}
 
             <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
               <h3 className="text-sm font-bold text-gray-900">
@@ -411,10 +478,12 @@ export default function CartPage() {
                     <p className="text-sm font-bold text-green-700">
                       {appliedCoupon.code}
                     </p>
+
                     <p className="text-xs text-green-600">
                       {appliedCoupon.description}
                     </p>
                   </div>
+
                   <button
                     type="button"
                     onClick={handleRemoveCoupon}
@@ -432,6 +501,7 @@ export default function CartPage() {
                     placeholder="Enter coupon code"
                     className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm uppercase tracking-wide outline-none transition focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
                   />
+
                   <button
                     type="button"
                     onClick={handleApplyCoupon}
@@ -471,100 +541,231 @@ export default function CartPage() {
               </div>
             </div>
 
-            {/* Order Summary Card */}
+            {/* =================================
+                FREE SHIPPING PROGRESS
+            ================================== */}
 
-            <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-100">
-              <h2 className="text-xl font-bold text-gray-900">Order Summary</h2>
+            <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-bold text-gray-900">
+                    🚚 Free Shipping
+                  </p>
 
-              <div className="mt-5 space-y-3 text-sm">
-                <div className="flex justify-between text-gray-600">
-                  <span>Price ({cartCount} items)</span>
-                  <span className="font-medium text-gray-900">
-                    {formatINR(subtotal)}
-                  </span>
-                </div>
-
-                {totalSavings > 0 && (
-                  <div className="flex justify-between text-green-600">
-                    <span>Product discount</span>
-                    <span className="font-medium">
-                      − {formatINR(totalSavings)}
-                    </span>
-                  </div>
-                )}
-
-                {discount > 0 && (
-                  <div className="flex justify-between text-green-600">
-                    <span>Coupon ({appliedCoupon?.code})</span>
-                    <span className="font-medium">− {formatINR(discount)}</span>
-                  </div>
-                )}
-
-                <div className="flex justify-between text-gray-600">
-                  <span>Shipping</span>
-                  {shippingFee === 0 ? (
-                    <span className="font-semibold text-green-600">FREE</span>
+                  {amountToFreeShipping > 0 ? (
+                    <p className="mt-1 text-xs text-gray-500">
+                      Add{" "}
+                      <span className="font-bold text-orange-600">
+                        {formatINR(amountToFreeShipping)}
+                      </span>{" "}
+                      more to unlock free delivery
+                    </p>
                   ) : (
-                    <span className="font-medium text-gray-900">
-                      {formatINR(shippingFee)}
-                    </span>
+                    <p className="mt-1 text-xs font-semibold text-green-600">
+                      🎉 You unlocked FREE delivery!
+                    </p>
                   )}
                 </div>
 
-                <div className="flex justify-between text-gray-600">
-                  <span>Estimated tax</span>
-                  <span className="font-medium text-gray-900">
-                    {formatINR(estimatedTax)}
+                <span className="text-sm font-bold text-gray-900">
+                  {amountToFreeShipping > 0 ? "₹499" : "FREE"}
+                </span>
+              </div>
+
+              {/* PROGRESS BAR */}
+
+              <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-gray-100">
+                <div
+                  className="h-full rounded-full bg-orange-500 transition-all duration-500"
+                  style={{
+                    width: `${shippingProgress}%`,
+                  }}
+                />
+              </div>
+
+              <div className="mt-2 flex justify-between text-[11px] text-gray-400">
+                <span>₹0</span>
+                <span>₹499</span>
+              </div>
+            </div>
+
+            {/* =================================
+                PREMIUM ORDER SUMMARY
+            ================================== */}
+
+            <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
+              {/* HEADER */}
+
+              <div className="border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white px-6 py-5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-xl font-extrabold text-gray-900">
+                      Order Summary
+                    </h2>
+
+                    <p className="mt-1 text-xs text-gray-500">
+                      Review your order before checkout
+                    </p>
+                  </div>
+
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-lg">
+                    🧾
+                  </div>
+                </div>
+              </div>
+
+              {/* CONTENT */}
+
+              <div className="p-6">
+                <div className="space-y-3 text-sm">
+                  {/* PRICE */}
+
+                  <div className="flex justify-between text-gray-600">
+                    <span>Price ({cartCount} items)</span>
+
+                    <span className="font-medium text-gray-900">
+                      {formatINR(subtotal)}
+                    </span>
+                  </div>
+
+                  {/* PRODUCT DISCOUNT */}
+
+                  {totalSavings > 0 && (
+                    <div className="flex justify-between text-green-600">
+                      <span>Product discount</span>
+
+                      <span className="font-medium">
+                        − {formatINR(totalSavings)}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* COUPON */}
+
+                  {discount > 0 && (
+                    <div className="flex justify-between text-green-600">
+                      <span>Coupon ({appliedCoupon?.code})</span>
+
+                      <span className="font-medium">
+                        − {formatINR(discount)}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* SHIPPING */}
+
+                  <div className="flex justify-between text-gray-600">
+                    <span>Shipping</span>
+
+                    {shippingFee === 0 ? (
+                      <span className="font-semibold text-green-600">FREE</span>
+                    ) : (
+                      <span className="font-medium text-gray-900">
+                        {formatINR(shippingFee)}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* TAX */}
+
+                  <div className="flex justify-between text-gray-600">
+                    <span>Estimated tax</span>
+
+                    <span className="font-medium text-gray-900">
+                      {formatINR(estimatedTax)}
+                    </span>
+                  </div>
+
+                  {/* FREE SHIPPING MESSAGE */}
+
+                  {amountToFreeShipping > 0 && (
+                    <p className="rounded-lg bg-orange-50 px-3 py-2 text-xs font-medium text-orange-700">
+                      Add {formatINR(amountToFreeShipping)} more to get FREE
+                      delivery
+                    </p>
+                  )}
+
+                  {/* SAVINGS */}
+
+                  {totalOrderSavings > 0 && (
+                    <div className="mt-4 rounded-xl border border-green-100 bg-green-50 p-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-100 text-sm">
+                            🎉
+                          </span>
+
+                          <div>
+                            <p className="text-xs font-bold text-green-700">
+                              You&apos;re saving
+                            </p>
+
+                            <p className="text-[11px] text-green-600">
+                              Great deal on your order!
+                            </p>
+                          </div>
+                        </div>
+
+                        <span className="text-sm font-extrabold text-green-700">
+                          {formatINR(totalOrderSavings)}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* DIVIDER */}
+
+                <hr className="my-5 border-gray-200" />
+
+                {/* ORDER TOTAL */}
+
+                <div className="flex items-center justify-between">
+                  <span className="text-base font-bold text-gray-900">
+                    Order Total
+                  </span>
+
+                  <span className="text-2xl font-extrabold text-gray-900">
+                    {formatINR(orderTotal)}
                   </span>
                 </div>
 
-                {amountToFreeShipping > 0 && (
-                  <p className="rounded-lg bg-orange-50 px-3 py-2 text-xs font-medium text-orange-700">
-                    Add {formatINR(amountToFreeShipping)} more to get FREE
-                    delivery
-                  </p>
-                )}
-              </div>
+                <p className="mt-1.5 text-xs text-gray-500">
+                  Inclusive of all applicable taxes
+                </p>
 
-              <hr className="my-5 border-gray-200" />
+                {/* DELIVERY */}
 
-              <div className="flex items-center justify-between">
-                <span className="text-base font-bold text-gray-900">
-                  Order Total
-                </span>
+                <div className="mt-5 flex items-center gap-3 rounded-lg bg-gray-50 px-4 py-3">
+                  <span className="text-xl">🚚</span>
 
-                <span className="text-2xl font-extrabold text-gray-900">
-                  {formatINR(orderTotal)}
-                </span>
-              </div>
+                  <div>
+                    <p className="text-xs font-semibold text-gray-900">
+                      Estimated delivery
+                    </p>
 
-              <p className="mt-1.5 text-xs text-gray-500">
-                Inclusive of all applicable taxes
-              </p>
-
-              {/* Estimated Delivery */}
-
-              <div className="mt-5 flex items-center gap-3 rounded-lg bg-gray-50 px-4 py-3">
-                <span className="text-xl">🚚</span>
-                <div>
-                  <p className="text-xs font-semibold text-gray-900">
-                    Estimated delivery
-                  </p>
-                  <p className="text-xs text-gray-500">{estimatedDelivery}</p>
+                    <p className="text-xs text-gray-500">{estimatedDelivery}</p>
+                  </div>
                 </div>
-              </div>
 
-              <Link
-                href="/checkout"
-                className="mt-6 block w-full rounded-lg bg-orange-500 px-6 py-3.5 text-center font-bold text-white shadow-sm transition hover:bg-orange-600 active:scale-[0.98]"
-              >
-                Proceed to Checkout
-              </Link>
+                {/* CHECKOUT */}
 
-              <div className="mt-4 flex items-center justify-center gap-4 text-[11px] text-gray-400">
-                <span>🔒 Secure Payment</span>
-                <span>↩ Easy Returns</span>
-                <span>✓ Verified Sellers</span>
+                <Link
+                  href="/checkout"
+                  className="mt-6 block w-full rounded-lg bg-orange-500 px-6 py-3.5 text-center font-bold text-white shadow-sm transition hover:bg-orange-600 active:scale-[0.98]"
+                >
+                  Proceed to Checkout
+                </Link>
+
+                {/* TRUST */}
+
+                <div className="mt-4 flex items-center justify-center gap-4 text-[11px] text-gray-400">
+                  <span>🔒 Secure Payment</span>
+
+                  <span>↩ Easy Returns</span>
+
+                  <span>✓ Verified Sellers</span>
+                </div>
               </div>
             </div>
           </div>

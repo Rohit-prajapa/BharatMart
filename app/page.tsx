@@ -16,17 +16,40 @@ interface Product {
 }
 
 export default function Home() {
-  // Products
+  // ==============================
+  // PRODUCTS
+  // ==============================
+
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // AI Search
+  // ==============================
+  // AI SEARCH
+  // ==============================
+
   const [query, setQuery] = useState("");
   const [recommendation, setRecommendation] = useState("");
   const [searchLoading, setSearchLoading] = useState(false);
 
-  // Cart
+  // ==============================
+  // CART
+  // ==============================
+
   const { addToCart } = useCart();
+
+  // ==============================
+  // PRODUCT URL HELPER
+  // ==============================
+
+  const getProductId = (product: Product) => {
+    return String(product._id).trim();
+  };
+
+  const getProductUrl = (product: Product) => {
+    const productId = getProductId(product);
+
+    return `/products/${encodeURIComponent(productId)}`;
+  };
 
   // ==============================
   // FETCH PRODUCTS
@@ -35,25 +58,34 @@ export default function Home() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await fetch("/api/products");
+        setLoading(true);
 
-        if (!response.ok) {
-          throw new Error("Failed to fetch products");
-        }
+        const response = await fetch("/api/products", {
+          cache: "no-store",
+        });
 
         const data = await response.json();
 
-        if (data.success) {
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.message || data.error || "Failed to fetch products",
+          );
+        }
+
+        if (Array.isArray(data.products)) {
           setProducts(data.products);
+        } else {
+          setProducts([]);
         }
       } catch (error) {
         console.error("Error fetching products:", error);
+        setProducts([]);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchProducts();
+    void fetchProducts();
   }, []);
 
   // ==============================
@@ -76,17 +108,19 @@ export default function Home() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          query,
+          query: query.trim(),
         }),
       });
 
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.error || data.message || "AI search failed");
+        throw new Error(
+          data.error || data.message || "AI search failed",
+        );
       }
 
-      setRecommendation(data.recommendation);
+      setRecommendation(data.recommendation || "No recommendation found.");
     } catch (error) {
       console.error("Search Error:", error);
 
@@ -118,14 +152,20 @@ export default function Home() {
     );
   }
 
+  // ==============================
+  // MAIN PAGE
+  // ==============================
+
   return (
     <main className="min-h-screen bg-gray-100">
+
       {/* ==============================
           HERO
       ============================== */}
 
       <section className="bg-black px-6 py-16 text-white">
         <div className="mx-auto max-w-7xl text-center">
+
           <h1 className="text-4xl font-bold md:text-6xl">
             Welcome to BharatMart
           </h1>
@@ -141,6 +181,7 @@ export default function Home() {
           >
             Shop Now
           </a>
+
         </div>
       </section>
 
@@ -150,7 +191,9 @@ export default function Home() {
 
       <section className="px-6 py-10">
         <div className="mx-auto max-w-4xl">
+
           <div className="mb-5 text-center">
+
             <h2 className="text-3xl font-bold text-gray-900">
               AI Product Assistant
             </h2>
@@ -159,17 +202,20 @@ export default function Home() {
               Tell us what you need and our AI will recommend products from
               BharatMart.
             </p>
+
           </div>
 
           <div className="rounded-2xl bg-white p-5 shadow-md">
+
             <div className="flex flex-col gap-3 sm:flex-row">
+
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
-                    handleSearch();
+                    void handleSearch();
                   }
                 }}
                 placeholder="Example: best running shoes"
@@ -178,18 +224,20 @@ export default function Home() {
 
               <button
                 type="button"
-                onClick={handleSearch}
+                onClick={() => void handleSearch()}
                 disabled={searchLoading}
                 className="rounded-lg bg-black px-7 py-3 font-medium text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {searchLoading ? "Searching..." : "Ask AI"}
               </button>
+
             </div>
 
             {/* AI Recommendation */}
 
             {recommendation && (
               <div className="mt-5 rounded-xl bg-gray-100 p-5">
+
                 <h3 className="mb-2 text-lg font-bold text-gray-900">
                   ✨ AI Recommendation
                 </h3>
@@ -197,9 +245,12 @@ export default function Home() {
                 <p className="whitespace-pre-line leading-7 text-gray-700">
                   {recommendation}
                 </p>
+
               </div>
             )}
+
           </div>
+
         </div>
       </section>
 
@@ -207,36 +258,55 @@ export default function Home() {
           PRODUCTS
       ============================== */}
 
-      <section id="products" className="scroll-mt-24 px-6 py-12">
+      <section
+        id="products"
+        className="scroll-mt-24 px-6 py-12"
+      >
         <div className="mx-auto max-w-7xl">
+
           {/* Heading */}
 
           <div className="mb-10 text-center">
-            <h2 className="text-4xl font-bold text-gray-900">Our Products</h2>
 
-            <p className="mt-3 text-gray-600">Explore our latest collection</p>
+            <h2 className="text-4xl font-bold text-gray-900">
+              Our Products
+            </h2>
+
+            <p className="mt-3 text-gray-600">
+              Explore our latest collection
+            </p>
 
             <p className="mt-1 text-sm text-gray-500">
               {products.length} products available
             </p>
+
           </div>
 
           {/* Products Grid */}
 
           {products.length > 0 ? (
+
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
               {products.map((item) => {
-                const outOfStock = item.stock !== undefined && item.stock <= 0;
+
+                const outOfStock =
+                  item.stock !== undefined && item.stock <= 0;
+
+                const productId = getProductId(item);
+                const productUrl = getProductUrl(item);
 
                 return (
                   <div
-                    key={item._id}
+                    key={productId}
                     className="group overflow-hidden rounded-2xl bg-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                   >
+
                     {/* IMAGE */}
 
-                    <Link href={`/products/${item._id}`}>
+                    <Link href={productUrl}>
                       <div className="relative h-64 w-full cursor-pointer overflow-hidden bg-gray-100">
+
                         <img
                           src={item.image}
                           alt={item.title}
@@ -246,44 +316,52 @@ export default function Home() {
                         <span className="absolute left-3 top-3 rounded-full bg-black px-3 py-1 text-xs font-medium capitalize text-white">
                           {item.category}
                         </span>
+
                       </div>
                     </Link>
 
                     {/* INFORMATION */}
 
                     <div className="p-5">
-                      {/* Title */}
 
-                      <Link href={`/products/${item._id}`}>
+                      {/* TITLE */}
+
+                      <Link href={productUrl}>
                         <h3 className="line-clamp-1 cursor-pointer text-xl font-bold text-gray-900 transition hover:text-gray-600">
                           {item.title}
                         </h3>
                       </Link>
 
-                      {/* Description */}
+                      {/* DESCRIPTION */}
 
                       <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-gray-600">
                         {item.description}
                       </p>
 
-                      {/* Rating */}
+                      {/* RATING */}
 
                       {item.rating !== undefined && (
                         <div className="mt-4 flex items-center gap-2">
-                          <span className="text-lg text-yellow-500">★</span>
+
+                          <span className="text-lg text-yellow-500">
+                            ★
+                          </span>
 
                           <span className="text-sm font-medium text-gray-700">
-                            {item.rating.toFixed(1)}
+                            {Number(item.rating).toFixed(1)}
                           </span>
+
                         </div>
                       )}
 
-                      {/* Stock */}
+                      {/* STOCK */}
 
                       {item.stock !== undefined && (
                         <p
                           className={`mt-3 text-sm font-medium ${
-                            item.stock > 0 ? "text-green-600" : "text-red-600"
+                            item.stock > 0
+                              ? "text-green-600"
+                              : "text-red-600"
                           }`}
                         >
                           {item.stock > 0
@@ -292,64 +370,80 @@ export default function Home() {
                         </p>
                       )}
 
-                      {/* Price */}
+                      {/* PRICE */}
 
                       <p className="mt-4 text-2xl font-bold text-gray-900">
-                        ₹{item.price.toLocaleString("en-IN")}
+                        ₹{Number(item.price).toLocaleString("en-IN")}
                       </p>
 
                       {/* BUTTONS */}
 
                       <div className="mt-5 grid grid-cols-2 gap-2">
-                        {/* View Product */}
+
+                        {/* VIEW PRODUCT */}
 
                         <Link
-                          href={`/products/${item._id}`}
+                          href={productUrl}
                           className="rounded-lg border border-black px-3 py-2 text-center text-sm font-medium text-black transition hover:bg-gray-100"
                         >
                           View Product
                         </Link>
 
-                        {/* Add to Cart */}
+                        {/* ADD TO CART */}
 
                         <button
                           type="button"
                           onClick={() =>
-                              addToCart({
-                                _id: item._id,
-                                title: item.title,
-                                price: item.price,
-                                image: item.image,
-                                quantity: 1,
-                                category: item.category,
-                                description: item.description,
-                                stock: item.stock,
-                              })
-                            }
+                            addToCart({
+                              _id: productId,
+                              title: item.title,
+                              price: item.price,
+                              image: item.image,
+                              quantity: 1,
+                              category: item.category,
+                              description: item.description,
+                              stock: item.stock,
+                            })
+                          }
                           disabled={outOfStock}
                           className="rounded-lg bg-black px-3 py-2 text-sm font-medium text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-400"
                         >
-                          {outOfStock ? "Out of Stock" : "Add to Cart"}
+                          {outOfStock
+                            ? "Out of Stock"
+                            : "Add to Cart"}
                         </button>
+
                       </div>
+
                     </div>
+
                   </div>
                 );
               })}
+
             </div>
+
           ) : (
-            /* No Products */
+
+            /* NO PRODUCTS */
 
             <div className="py-20 text-center">
+
               <h2 className="text-2xl font-semibold text-gray-800">
                 No products found
               </h2>
 
-              <p className="mt-2 text-gray-500">Please try again later.</p>
+              <p className="mt-2 text-gray-500">
+                Please try again later.
+              </p>
+
             </div>
+
           )}
+
         </div>
       </section>
+
     </main>
   );
-};
+}

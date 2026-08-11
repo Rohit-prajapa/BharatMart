@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -25,12 +25,26 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // ==========================================
+  // HYDRATION
+  // ==========================================
+
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+
+  // ==========================================
   // COUNTS
   // ==========================================
 
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
 
   const wishlistCount = wishlistItems.length;
+
+  // Prevent hydration mismatch
+  const safeCartCount = mounted ? cartCount : 0;
+  const safeWishlistCount = mounted ? wishlistCount : 0;
 
   // ==========================================
   // CHECK LOGGED-IN USER
@@ -203,7 +217,7 @@ export default function Navbar() {
               href="/wishlist"
               className="whitespace-nowrap transition hover:text-red-300"
             >
-              ❤️ Wishlist ({wishlistCount})
+              ❤️ Wishlist ({safeWishlistCount})
             </Link>
 
             {/* CART */}
@@ -212,7 +226,7 @@ export default function Navbar() {
               href="/cart"
               className="whitespace-nowrap transition hover:text-gray-300"
             >
-              🛒 Cart ({cartCount})
+              🛒 Cart ({safeCartCount})
             </Link>
 
             {/* ===================================
@@ -277,6 +291,8 @@ export default function Navbar() {
         {mobileMenuOpen && (
           <div className="border-t border-gray-800 py-5 lg:hidden">
             <div className="flex flex-col gap-3">
+              {/* HOME */}
+
               <Link
                 href="/"
                 onClick={closeMenu}
@@ -285,6 +301,8 @@ export default function Navbar() {
                 Home
               </Link>
 
+              {/* PRODUCTS */}
+
               <Link
                 href="/products"
                 onClick={closeMenu}
@@ -292,6 +310,8 @@ export default function Navbar() {
               >
                 Products
               </Link>
+
+              {/* ABOUT */}
 
               <Link
                 href="/about"
@@ -360,17 +380,19 @@ export default function Navbar() {
                 onClick={closeMenu}
                 className="rounded-lg px-3 py-2 hover:bg-gray-900"
               >
-                ❤️ Wishlist ({wishlistCount})
+                ❤️ Wishlist ({safeWishlistCount})
               </Link>
 
-              {/* CART */}
+              {/* =================================
+                  CART
+              ================================== */}
 
               <Link
                 href="/cart"
                 onClick={closeMenu}
                 className="rounded-lg px-3 py-2 hover:bg-gray-900"
               >
-                🛒 Cart ({cartCount})
+                🛒 Cart ({safeCartCount})
               </Link>
 
               {/* =================================

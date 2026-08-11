@@ -26,7 +26,6 @@ type SortOption =
 
 export default function ProductsPage() {
   const { addToCart } = useCart();
-
   const { toggleWishlist, isInWishlist } = useWishlist();
 
   // ==========================================
@@ -34,9 +33,7 @@ export default function ProductsPage() {
   // ==========================================
 
   const [products, setProducts] = useState<Product[]>([]);
-
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState("");
 
   // ==========================================
@@ -44,15 +41,10 @@ export default function ProductsPage() {
   // ==========================================
 
   const [search, setSearch] = useState("");
-
   const [category, setCategory] = useState("all");
-
   const [stockFilter, setStockFilter] = useState("all");
-
   const [sort, setSort] = useState<SortOption>("default");
-
   const [minPrice, setMinPrice] = useState("");
-
   const [maxPrice, setMaxPrice] = useState("");
 
   // ==========================================
@@ -83,7 +75,6 @@ export default function ProductsPage() {
 
         if (!cancelled) {
           setProducts(data.products || []);
-
           setError("");
         }
       } catch (error) {
@@ -127,10 +118,7 @@ export default function ProductsPage() {
 
     const searchValue = search.trim().toLowerCase();
 
-    // ======================================
     // SEARCH
-    // ======================================
-
     if (searchValue) {
       result = result.filter((product) => {
         return (
@@ -141,18 +129,12 @@ export default function ProductsPage() {
       });
     }
 
-    // ======================================
     // CATEGORY
-    // ======================================
-
     if (category !== "all") {
       result = result.filter((product) => product.category === category);
     }
 
-    // ======================================
     // STOCK
-    // ======================================
-
     if (stockFilter === "in-stock") {
       result = result.filter((product) => product.stock > 0);
     }
@@ -161,10 +143,7 @@ export default function ProductsPage() {
       result = result.filter((product) => product.stock === 0);
     }
 
-    // ======================================
     // PRICE RANGE
-    // ======================================
-
     const minimum = minPrice === "" ? null : Number(minPrice);
 
     const maximum = maxPrice === "" ? null : Number(maxPrice);
@@ -177,10 +156,7 @@ export default function ProductsPage() {
       result = result.filter((product) => product.price <= maximum);
     }
 
-    // ======================================
     // SORT
-    // ======================================
-
     switch (sort) {
       case "price-low":
         result.sort((a, b) => a.price - b.price);
@@ -219,7 +195,7 @@ export default function ProductsPage() {
   };
 
   // ==========================================
-  // CHECK ACTIVE FILTERS
+  // ACTIVE FILTERS
   // ==========================================
 
   const hasActiveFilters =
@@ -245,6 +221,10 @@ export default function ProductsPage() {
       </main>
     );
   }
+
+  // ==========================================
+  // PAGE
+  // ==========================================
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10 sm:px-6">
@@ -309,9 +289,7 @@ export default function ProductsPage() {
               </div>
             </div>
 
-            {/* =================================
-                  CATEGORY + STOCK + SORT
-              ================================== */}
+            {/* CATEGORY + STOCK + SORT */}
 
             <div className="mt-5 grid gap-4 md:grid-cols-3">
               {/* CATEGORY */}
@@ -340,7 +318,7 @@ export default function ProductsPage() {
                 </select>
               </div>
 
-              {/* AVAILABILITY */}
+              {/* STOCK */}
 
               <div>
                 <label
@@ -395,9 +373,7 @@ export default function ProductsPage() {
               </div>
             </div>
 
-            {/* =================================
-                  PRICE RANGE
-              ================================== */}
+            {/* PRICE RANGE */}
 
             <div className="mt-5">
               <label className="mb-2 block text-sm font-semibold text-gray-700">
@@ -405,7 +381,7 @@ export default function ProductsPage() {
               </label>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                {/* MIN PRICE */}
+                {/* MIN */}
 
                 <div>
                   <label
@@ -433,7 +409,7 @@ export default function ProductsPage() {
                   </div>
                 </div>
 
-                {/* MAX PRICE */}
+                {/* MAX */}
 
                 <div>
                   <label
@@ -462,8 +438,6 @@ export default function ProductsPage() {
                 </div>
               </div>
 
-              {/* PRICE INFO */}
-
               {(minPrice || maxPrice) && (
                 <p className="mt-3 text-sm text-gray-500">
                   Showing products
@@ -477,9 +451,7 @@ export default function ProductsPage() {
               )}
             </div>
 
-            {/* =================================
-                  RESULTS
-              ================================== */}
+            {/* RESULTS */}
 
             <div className="mt-5 flex flex-col gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-gray-600">
@@ -576,38 +548,48 @@ export default function ProductsPage() {
                           : `Add ${product.title} to wishlist`
                       }
                       title={saved ? "Remove from wishlist" : "Add to wishlist"}
-                      className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl shadow-md transition hover:scale-110"
+                      className="absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl shadow-md transition hover:scale-110"
                     >
                       {saved ? "❤️" : "🤍"}
                     </button>
 
-                    {/* IMAGE */}
+                    {/* =================================
+                        PRODUCT IMAGE
+                    ================================== */}
 
                     <Link
                       href={`/products/${product._id}`}
-                      className="flex h-56 items-center justify-center bg-gray-100 p-5"
+                      className="flex h-72 items-center justify-center overflow-hidden bg-white p-1"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
 
                       <img
                         src={product.image}
                         alt={product.title}
-                        className="h-full w-full object-contain"
+                        className="h-full w-full scale-[2.5] object-contain"
                       />
                     </Link>
 
-                    {/* DETAILS */}
+                    {/* =================================
+                        PRODUCT DETAILS
+                    ================================== */}
 
                     <div className="flex flex-1 flex-col p-5">
+                      {/* CATEGORY */}
+
                       <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                         {product.category}
                       </p>
+
+                      {/* TITLE */}
 
                       <Link href={`/products/${product._id}`}>
                         <h2 className="mt-2 line-clamp-2 text-lg font-bold text-gray-900 hover:underline">
                           {product.title}
                         </h2>
                       </Link>
+
+                      {/* DESCRIPTION */}
 
                       <p className="mt-2 line-clamp-2 text-sm text-gray-600">
                         {product.description}
@@ -642,12 +624,16 @@ export default function ProductsPage() {
                       {/* BUTTONS */}
 
                       <div className="mt-auto grid grid-cols-2 gap-3 pt-5">
+                        {/* VIEW */}
+
                         <Link
                           href={`/products/${product._id}`}
                           className="rounded-xl border border-gray-300 px-4 py-3 text-center text-sm font-semibold text-gray-900 transition hover:bg-gray-50"
                         >
                           View
                         </Link>
+
+                        {/* CART */}
 
                         <button
                           type="button"
