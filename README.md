@@ -11,44 +11,37 @@
 </p>
 
 <p align="center">
-  <a href="YOUR_RENDER_URL">🌐 Live Demo</a>
-  •
-  <a href="YOUR_GITHUB_REPOSITORY_URL">📦 Repository</a>
+  <a href="https://bharatmart-1-veri.onrender.com/">🌐 Live Demo</a>
+  &nbsp; • &nbsp;
+  <a href="https://github.com/Rohit-prajapa/NexCart">📦 GitHub Repository</a>
 </p>
 
-📸 Screenshots
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-16-black?logo=next.js" alt="Next.js" />
+  <img src="https://img.shields.io/badge/TypeScript-blue?logo=typescript" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-cyan?logo=tailwindcss" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/MongoDB_Atlas-green?logo=mongodb" alt="MongoDB Atlas" />
+  <img src="https://img.shields.io/badge/JWT-Authentication-purple?logo=jsonwebtokens" alt="JWT" />
+  <img src="https://img.shields.io/badge/Deploy-Render-46E3B7?logo=render" alt="Render" />
+</p>
 
-Add your best project screenshots to public/screenshots/ and update the paths below.
+🌐 Live Project
 
-Home
+Live Demo:
+https://bharatmart-1-veri.onrender.com/
 
-Products
+GitHub Repository:
+https://github.com/Rohit-prajapa/NexCart
 
-public/screenshots/home.png
+The live application is deployed on Render. The application currently uses the existing Render URL shown above.
 
-public/screenshots/products.png
+📖 About NexCart
 
-Product Details
+NexCart is a full-stack e-commerce platform designed to provide a complete online shopping experience.
 
-Cart
+The application includes customer authentication, product discovery, search, filtering, sorting, wishlist management, cart management, coupons, checkout, order tracking, product reviews, user profiles and a dedicated admin dashboard.
 
-public/screenshots/product-details.png
-
-public/screenshots/cart.png
-
-Checkout
-
-Admin Dashboard
-
-public/screenshots/checkout.png
-
-public/screenshots/admin-dashboard.png
-
-🚀 About NexCart
-
-NexCart is a full-stack e-commerce application designed to provide a complete online shopping experience.
-
-The platform includes customer authentication, product discovery, search and filtering, wishlist, shopping cart, coupons, checkout, order management, product reviews, user profiles and a dedicated admin dashboard.
+The project is built as a real-world portfolio application with both customer-facing and administrative functionality.
 
 ✨ Features
 
@@ -72,7 +65,7 @@ The platform includes customer authentication, product discovery, search and fil
 
 🛒 Shopping cart
 
-➕ Quantity management
+➕ Increase/decrease quantity
 
 🗑️ Remove products
 
@@ -82,11 +75,13 @@ The platform includes customer authentication, product discovery, search and fil
 
 🚚 Free-shipping progress
 
+💰 Order total calculation
+
 💳 Checkout flow
 
 📦 Order placement
 
-🧾 Order confirmation
+🧾 Order success page
 
 📋 Order history
 
@@ -96,7 +91,7 @@ The platform includes customer authentication, product discovery, search and fil
 
 🗑️ Delete reviews
 
-📱 Responsive UI
+📱 Responsive design
 
 👨‍💼 Admin Features
 
@@ -114,9 +109,9 @@ The platform includes customer authentication, product discovery, search and fil
 
 🛍️ Order management
 
-🔄 Order status management
+🔄 Update order status
 
-💳 Payment status management
+💳 Update payment status
 
 💰 Revenue overview
 
@@ -128,9 +123,13 @@ Category
 
 Technologies
 
+Framework
+
+Next.js
+
 Frontend
 
-Next.js, React, TypeScript
+React, TypeScript
 
 Styling
 
@@ -160,7 +159,7 @@ Deployment
 
 Render
 
-🏗️ Project Structure
+🏗️ Project Architecture
 
 NexCart/
 │
@@ -183,22 +182,25 @@ NexCart/
 │   └── page.tsx
 │
 ├── components/
+│   └── Reusable UI components
 │
 ├── context/
 │   ├── CartContext.tsx
 │   └── WishlistContext.tsx
 │
 ├── lib/
+│   └── Database and authentication utilities
 │
 ├── models/
+│   └── MongoDB models
 │
 ├── public/
 │   ├── products/
-│   ├── nexcart-logo.png
-│   └── screenshots/
+│   └── nexcart-logo.png
 │
 ├── .env.local
 ├── package.json
+├── package-lock.json
 ├── tsconfig.json
 └── README.md
 
@@ -246,7 +248,7 @@ Order management
 
 Cart
 
-The cart supports:
+The shopping cart supports:
 
 Add products
 
@@ -258,7 +260,7 @@ Decrease quantity
 
 Clear cart
 
-Order subtotal
+Subtotal calculation
 
 Coupon discounts
 
@@ -268,23 +270,29 @@ Tax calculation
 
 Final order total
 
+Stock-aware quantity handling
+
 Checkout navigation
 
 Wishlist
 
 The wishlist supports:
 
-Add to wishlist
+Add products
 
-Remove from wishlist
+Remove products
 
 Toggle wishlist state
 
 Clear wishlist
 
+View saved products
+
 Move products to cart
 
 📦 Order Management
+
+Customer
 
 Customers can:
 
@@ -301,6 +309,8 @@ Check order status
 Check payment status
 
 View delivery information
+
+Admin
 
 Admins can:
 
@@ -326,11 +336,33 @@ Edit their reviews
 
 Delete their reviews
 
+📸 Screenshots
+
+Add screenshots to:
+
+public/screenshots/
+
+Recommended screenshots:
+
+public/screenshots/
+├── home.png
+├── products.png
+├── product-details.png
+├── wishlist.png
+├── cart.png
+├── checkout.png
+├── orders.png
+└── admin-dashboard.png
+
+Then display them in this README using:
+
+![NexCart Home](public/screenshots/home.png)
+
 ⚙️ Local Installation
 
 1. Clone the repository
 
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Rohit-prajapa/NexCart.git
 
 2. Enter the project
 
@@ -342,9 +374,18 @@ npm install
 
 4. Create environment variables
 
-Create a .env.local file in the project root.
+Create a file named:
 
-Add the environment variables required by your application, including your MongoDB connection string and JWT configuration.
+.env.local
+
+Add the environment variables required by the application, including your MongoDB connection string and JWT configuration.
+
+Example structure:
+
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
+
+Use the exact variable names required by your application.
 
 Never commit .env.local or production secrets to GitHub.
 
@@ -358,7 +399,7 @@ http://localhost:3000
 
 🏭 Production Build
 
-Build the application:
+Create a production build:
 
 npm run build
 
@@ -366,17 +407,26 @@ Start the production server:
 
 npm start
 
-🌐 Deployment
+🚀 Deployment
 
-NexCart is suitable for deployment as a full Next.js application on Render.
+NexCart is deployed as a full Next.js application on Render.
 
 Render configuration
 
-Runtime: Node
-Build Command: npm install && npm run build
-Start Command: npm run start
+Runtime:
+Node
+
+Build Command:
+npm install && npm run build
+
+Start Command:
+npm run start
 
 Add all required environment variables in the Render dashboard.
+
+Live Deployment
+
+https://bharatmart-1-veri.onrender.com/
 
 🔒 Security
 
@@ -396,9 +446,11 @@ Use secure production credentials
 
 Restrict database access appropriately
 
+Keep production environment variables inside the hosting provider
+
 📱 Responsive Design
 
-NexCart is designed for:
+NexCart is designed to provide a consistent experience across:
 
 💻 Desktop
 
@@ -418,15 +470,44 @@ NexCart uses a modern e-commerce visual system featuring:
 
 ⚪ Clean product cards
 
-🛒 Shopping-focused icons
+🛒 Shopping-focused UI
 
 📱 Responsive layouts
 
-⚡ Fast and simple user experience
+✨ Modern rounded components
+
+⚡ Fast and simple shopping experience
+
+🧪 Testing Checklist
+
+Before production releases, verify:
+
+[ ] Register
+[ ] Login
+[ ] Logout
+[ ] Product search
+[ ] Product filtering
+[ ] Product sorting
+[ ] Product details
+[ ] Add to cart
+[ ] Update cart quantity
+[ ] Remove from cart
+[ ] Wishlist
+[ ] Coupon
+[ ] Checkout
+[ ] Place order
+[ ] Order success
+[ ] Order history
+[ ] Profile
+[ ] Product reviews
+[ ] Admin dashboard
+[ ] Admin product management
+[ ] Admin order management
+[ ] Production deployment
 
 🚧 Future Improvements
 
-Planned possibilities include:
+Possible future improvements include:
 
 💳 Online payment gateway
 
@@ -448,13 +529,15 @@ Planned possibilities include:
 
 🌙 Dark mode
 
+🔔 Push notifications
+
 👨‍💻 Developer
 
 Rohit Prajapati
 
 B.Tech Computer Science Engineering Student
 
-Interests:
+Areas of interest:
 
 Full-Stack Development
 
@@ -464,7 +547,13 @@ Problem Solving
 
 Web Development
 
-Real-World Application Development
+Building Real-World Applications
+
+Links
+
+🌐 Live Demo: https://bharatmart-1-veri.onrender.com/
+
+💻 GitHub: https://github.com/Rohit-prajapa/NexCart
 
 ⭐ Support
 
