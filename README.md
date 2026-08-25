@@ -1,20 +1,58 @@
 🛒 NexCart
 
-Smart Shopping. Simple Experience.
+<p align="center">
+  <img src="public/nexCart.png" alt="NexCart Logo" width="180" />
+</p>
 
-NexCart is a modern full-stack e-commerce platform built with Next.js,
-TypeScript, Tailwind CSS, MongoDB Atlas, and JWT authentication. It
-provides a complete shopping experience with product discovery, search
-and filtering, cart management, wishlist, checkout, order tracking,
-reviews, user profiles, and an admin dashboard.
+<h3 align="center">Smart Shopping. Simple Experience.</h3>
 
-🚀 Live Demo
+<p align="center">
+  A modern full-stack e-commerce platform built with Next.js, TypeScript, Tailwind CSS, MongoDB Atlas and JWT authentication.
+</p>
 
-Live Website: Add your Render URL here
+<p align="center">
+  <a href="YOUR_RENDER_URL">🌐 Live Demo</a>
+  •
+  <a href="YOUR_GITHUB_REPOSITORY_URL">📦 Repository</a>
+</p>
+
+📸 Screenshots
+
+Add your best project screenshots to public/screenshots/ and update the paths below.
+
+Home
+
+Products
+
+public/screenshots/home.png
+
+public/screenshots/products.png
+
+Product Details
+
+Cart
+
+public/screenshots/product-details.png
+
+public/screenshots/cart.png
+
+Checkout
+
+Admin Dashboard
+
+public/screenshots/checkout.png
+
+public/screenshots/admin-dashboard.png
+
+🚀 About NexCart
+
+NexCart is a full-stack e-commerce application designed to provide a complete online shopping experience.
+
+The platform includes customer authentication, product discovery, search and filtering, wishlist, shopping cart, coupons, checkout, order management, product reviews, user profiles and a dedicated admin dashboard.
 
 ✨ Features
 
-👤 User Features
+👤 Customer Features
 
 🔐 User registration and login
 
@@ -22,11 +60,11 @@ Live Website: Add your Render URL here
 
 👤 User profile
 
-🛍️ Browse products
+🛍️ Product browsing
 
 🔎 Product search
 
-🎯 Product filtering
+🎯 Category filtering
 
 ↕️ Product sorting
 
@@ -34,9 +72,9 @@ Live Website: Add your Render URL here
 
 🛒 Shopping cart
 
-➕ Increase/decrease product quantity
+➕ Quantity management
 
-🗑️ Remove products from cart
+🗑️ Remove products
 
 🧹 Clear cart
 
@@ -48,7 +86,7 @@ Live Website: Add your Render URL here
 
 📦 Order placement
 
-🧾 Order success page
+🧾 Order confirmation
 
 📋 Order history
 
@@ -58,11 +96,9 @@ Live Website: Add your Render URL here
 
 🗑️ Delete reviews
 
-📱 Responsive design
+📱 Responsive UI
 
 👨‍💼 Admin Features
-
-NexCart includes a dedicated admin dashboard for managing the store.
 
 📊 Admin dashboard
 
@@ -74,11 +110,13 @@ NexCart includes a dedicated admin dashboard for managing the store.
 
 🗑️ Delete products
 
-📈 Product stock management
+📈 Stock management
 
 🛍️ Order management
 
-🔄 Update order status
+🔄 Order status management
+
+💳 Payment status management
 
 💰 Revenue overview
 
@@ -86,31 +124,39 @@ NexCart includes a dedicated admin dashboard for managing the store.
 
 🛠️ Tech Stack
 
+Category
+
+Technologies
+
 Frontend
 
-Next.js
+Next.js, React, TypeScript
 
-React
-
-TypeScript
+Styling
 
 Tailwind CSS
 
 Backend
 
-Next.js API Routes
+Next.js API Routes, Node.js
 
-Node.js
+Database
 
 MongoDB Atlas
 
-JWT Authentication
+Authentication
 
-Development & Deployment
+JWT
 
-Git
+State Management
 
-GitHub
+React Context API
+
+Version Control
+
+Git, GitHub
+
+Deployment
 
 Render
 
@@ -125,7 +171,7 @@ NexCart/
 │   │   └── orders/
 │   │
 │   ├── api/
-│   │
+│   ├── about/
 │   ├── cart/
 │   ├── checkout/
 │   ├── orders/
@@ -133,30 +179,26 @@ NexCart/
 │   ├── products/
 │   ├── profile/
 │   ├── wishlist/
-│   ├── about/
 │   ├── layout.tsx
 │   └── page.tsx
 │
 ├── components/
-│   └── Reusable UI components
 │
 ├── context/
 │   ├── CartContext.tsx
 │   └── WishlistContext.tsx
 │
 ├── lib/
-│   └── Database and authentication utilities
 │
 ├── models/
-│   └── MongoDB models
 │
 ├── public/
 │   ├── products/
-│   └── nexcart-logo.png
+│   ├── nexcart-logo.png
+│   └── screenshots/
 │
 ├── .env.local
 ├── package.json
-├── tailwind.config.*
 ├── tsconfig.json
 └── README.md
 
@@ -180,8 +222,7 @@ My Orders
 
 🔐 Authentication
 
-NexCart uses JWT-based authentication to protect user and admin
-functionality.
+NexCart uses JWT-based authentication for protected functionality.
 
 Authentication is used for:
 
@@ -189,35 +230,47 @@ User registration
 
 User login
 
-Protected profile access
+Profile access
 
-Protected orders
+Order access
+
+Review operations
 
 Admin access
+
+Product management
 
 Order management
 
 🛒 Cart & Wishlist
 
+Cart
+
 The cart supports:
 
-Adding products
+Add products
 
-Removing products
+Remove products
 
-Updating quantities
+Increase quantity
 
-Clearing the cart
+Decrease quantity
 
-Cart totals
+Clear cart
+
+Order subtotal
 
 Coupon discounts
 
-Shipping calculations
+Shipping calculation
 
 Tax calculation
 
+Final order total
+
 Checkout navigation
+
+Wishlist
 
 The wishlist supports:
 
@@ -231,9 +284,9 @@ Clear wishlist
 
 Move products to cart
 
-📦 Orders
+📦 Order Management
 
-Users can:
+Customers can:
 
 Place orders
 
@@ -241,11 +294,13 @@ View order confirmation
 
 View order history
 
-See order details
+View order details
 
-Track order status
+Check order status
 
-View payment status
+Check payment status
+
+View delivery information
 
 Admins can:
 
@@ -257,21 +312,21 @@ Update payment status
 
 View order totals
 
+Monitor store activity
+
 ⭐ Product Reviews
 
-Authenticated users can interact with product reviews.
+Authenticated users can:
 
-Supported operations:
+Add product reviews
 
-Add review
+Give star ratings
 
-Edit review
+Edit their reviews
 
-Delete review
+Delete their reviews
 
-Star rating
-
-⚙️ Installation
+⚙️ Local Installation
 
 1. Clone the repository
 
@@ -287,16 +342,13 @@ npm install
 
 4. Create environment variables
 
-Create:
+Create a .env.local file in the project root.
 
-.env.local
-
-Add the environment variables required by your project, including your
-MongoDB connection string and JWT configuration.
+Add the environment variables required by your application, including your MongoDB connection string and JWT configuration.
 
 Never commit .env.local or production secrets to GitHub.
 
-5. Run the development server
+5. Start the development server
 
 npm run dev
 
@@ -306,7 +358,7 @@ http://localhost:3000
 
 🏭 Production Build
 
-Create a production build:
+Build the application:
 
 npm run build
 
@@ -316,9 +368,9 @@ npm start
 
 🌐 Deployment
 
-NexCart can be deployed as a full Next.js application on Render.
+NexCart is suitable for deployment as a full Next.js application on Render.
 
-Recommended Render configuration:
+Render configuration
 
 Runtime: Node
 Build Command: npm install && npm run build
@@ -326,23 +378,27 @@ Start Command: npm run start
 
 Add all required environment variables in the Render dashboard.
 
-🎨 Branding
+🔒 Security
 
-NexCart uses a modern shopping-focused visual identity with:
+For production deployments:
 
-Orange and yellow accents
+Never commit .env.local
 
-Clean white cards
+Never expose MongoDB credentials
 
-Dark navigation
+Never expose JWT secrets
 
-Responsive layouts
+Use HTTPS
 
-NexCart favicon and branding
+Protect admin routes
+
+Use secure production credentials
+
+Restrict database access appropriately
 
 📱 Responsive Design
 
-The application is designed to work across:
+NexCart is designed for:
 
 💻 Desktop
 
@@ -352,25 +408,25 @@ The application is designed to work across:
 
 📱 Tablet
 
-🔒 Security Notes
+🎨 Design
 
-For production:
+NexCart uses a modern e-commerce visual system featuring:
 
-Keep environment variables private.
+🟠 Orange and yellow brand accents
 
-Never commit database credentials.
+⚫ Dark navigation
 
-Never commit JWT secrets.
+⚪ Clean product cards
 
-Use HTTPS in production.
+🛒 Shopping-focused icons
 
-Restrict admin functionality to authorized users.
+📱 Responsive layouts
 
-Use secure production database credentials.
+⚡ Fast and simple user experience
 
 🚧 Future Improvements
 
-Possible future improvements include:
+Planned possibilities include:
 
 💳 Online payment gateway
 
@@ -380,17 +436,17 @@ Possible future improvements include:
 
 📊 Advanced analytics
 
-🧠 AI-powered product recommendations
+🤖 AI-powered product recommendations
 
 📍 Advanced delivery tracking
 
-🎟️ More promotional campaigns
-
 🧾 Invoice generation
 
-🌙 Dark mode
+🎟️ Advanced promotions
 
 📦 Advanced inventory management
+
+🌙 Dark mode
 
 👨‍💻 Developer
 
@@ -398,7 +454,7 @@ Rohit Prajapati
 
 B.Tech Computer Science Engineering Student
 
-Interested in:
+Interests:
 
 Full-Stack Development
 
@@ -408,11 +464,12 @@ Problem Solving
 
 Web Development
 
-Building Real-World Applications
+Real-World Application Development
+
+⭐ Support
+
+If you find NexCart useful or interesting, consider giving the repository a ⭐ on GitHub.
 
 📄 License
 
-This project is developed for educational, portfolio, and demonstration
-purposes.
-
-⭐ If you like NexCart, consider giving the repository a star!
+This project is developed for educational, portfolio and demonstration purposes.
