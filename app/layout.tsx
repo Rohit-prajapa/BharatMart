@@ -18,8 +18,29 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BharatMart",
-  description: "BharatMart - Your trusted online shopping platform in India",
+  title: {
+    default: "NexCart",
+    template: "%s | NexCart",
+  },
+
+  description:
+    "NexCart - Smart, secure and convenient online shopping platform.",
+
+  applicationName: "NexCart",
+
+  keywords: [
+    "NexCart",
+    "online shopping",
+    "e-commerce",
+    "shopping",
+    "products",
+  ],
+
+  icons: {
+    icon: "/nexCart.png",
+    shortcut: "/nexCart.png",
+    apple: "/nexCart.png",
+  },
 };
 
 export default function RootLayout({

@@ -2,10 +2,11 @@
 
 import {
   createContext,
-  ReactNode,
   useContext,
   useEffect,
+  useRef,
   useState,
+  type ReactNode,
 } from "react";
 
 export interface WishlistItem {
@@ -29,9 +30,7 @@ interface WishlistContextType {
 }
 
 const WishlistContext =
-  createContext<WishlistContextType | undefined>(
-    undefined
-  );
+  createContext<WishlistContextType | null>(null);
 
 const STORAGE_KEY = "bharatmart_wishlist";
 
@@ -40,73 +39,111 @@ export function WishlistProvider({
 }: {
   children: ReactNode;
 }) {
-  // ==========================================
-  // LOAD WISHLIST FROM LOCALSTORAGE
-  // ==========================================
-
+  /*
+   * IMPORTANT:
+   * Always start with [].
+   * This makes server HTML and client HTML identical.
+   */
   const [wishlistItems, setWishlistItems] =
-    useState<WishlistItem[]>(() => {
-      if (typeof window === "undefined") {
-        return [];
-      }
+    useState<WishlistItem[]>([]);
 
+  /*
+   * Prevent the first save effect from overwriting
+   * localStorage before it has been loaded.
+   */
+  const hasLoadedStorage = useRef(false);
+
+  /*
+   * ============================================================
+   * LOAD WISHLIST
+   * ============================================================
+   */
+
+  useEffect(() => {
+    const loadWishlist = () => {
       try {
         const savedWishlist =
-          window.localStorage.getItem(STORAGE_KEY);
+          window.localStorage.getItem(
+            STORAGE_KEY,
+          );
 
         if (!savedWishlist) {
-          return [];
+          hasLoadedStorage.current = true;
+          return;
         }
 
-        const parsedWishlist: unknown =
+        const parsed: unknown =
           JSON.parse(savedWishlist);
 
-        if (Array.isArray(parsedWishlist)) {
-          return parsedWishlist as WishlistItem[];
+        if (Array.isArray(parsed)) {
+          setWishlistItems(
+            parsed as WishlistItem[],
+          );
         }
-
-        return [];
       } catch (error) {
         console.error(
           "Wishlist Load Error:",
-          error
+          error,
         );
-
-        return [];
+      } finally {
+        hasLoadedStorage.current = true;
       }
-    });
+    };
 
-  // ==========================================
-  // SAVE WISHLIST
-  // ==========================================
+    /*
+     * Run after the current render cycle.
+     * This avoids the React error about synchronous
+     * setState calls inside an effect.
+     */
+    const timer = window.setTimeout(
+      loadWishlist,
+      0,
+    );
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  /*
+   * ============================================================
+   * SAVE WISHLIST
+   * ============================================================
+   */
 
   useEffect(() => {
+    if (!hasLoadedStorage.current) {
+      return;
+    }
+
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify(wishlistItems)
+        JSON.stringify(wishlistItems),
       );
     } catch (error) {
       console.error(
         "Wishlist Save Error:",
-        error
+        error,
       );
     }
   }, [wishlistItems]);
 
-  // ==========================================
-  // ADD TO WISHLIST
-  // ==========================================
+  /*
+   * ============================================================
+   * ADD TO WISHLIST
+   * ============================================================
+   */
 
   const addToWishlist = (
-    product: WishlistItem
+    product: WishlistItem,
   ) => {
     setWishlistItems((previous) => {
-      const alreadyExists = previous.some(
-        (item) => item._id === product._id
+      const exists = previous.some(
+        (item) => item._id === product._id,
       );
 
-      if (alreadyExists) {
+      if (exists) {
         return previous;
       }
 
@@ -114,35 +151,39 @@ export function WishlistProvider({
     });
   };
 
-  // ==========================================
-  // REMOVE FROM WISHLIST
-  // ==========================================
+  /*
+   * ============================================================
+   * REMOVE FROM WISHLIST
+   * ============================================================
+   */
 
   const removeFromWishlist = (
-    productId: string
+    productId: string,
   ) => {
     setWishlistItems((previous) =>
       previous.filter(
-        (item) => item._id !== productId
-      )
+        (item) => item._id !== productId,
+      ),
     );
   };
 
-  // ==========================================
-  // TOGGLE WISHLIST
-  // ==========================================
+  /*
+   * ============================================================
+   * TOGGLE WISHLIST
+   * ============================================================
+   */
 
   const toggleWishlist = (
-    product: WishlistItem
+    product: WishlistItem,
   ) => {
     setWishlistItems((previous) => {
-      const alreadyExists = previous.some(
-        (item) => item._id === product._id
+      const exists = previous.some(
+        (item) => item._id === product._id,
       );
 
-      if (alreadyExists) {
+      if (exists) {
         return previous.filter(
-          (item) => item._id !== product._id
+          (item) => item._id !== product._id,
         );
       }
 
@@ -150,25 +191,35 @@ export function WishlistProvider({
     });
   };
 
-  // ==========================================
-  // CHECK WISHLIST
-  // ==========================================
+  /*
+   * ============================================================
+   * CHECK WISHLIST
+   * ============================================================
+   */
 
   const isInWishlist = (
-    productId: string
+    productId: string,
   ) => {
     return wishlistItems.some(
-      (item) => item._id === productId
+      (item) => item._id === productId,
     );
   };
 
-  // ==========================================
-  // CLEAR WISHLIST
-  // ==========================================
+  /*
+   * ============================================================
+   * CLEAR WISHLIST
+   * ============================================================
+   */
 
   const clearWishlist = () => {
     setWishlistItems([]);
   };
+
+  /*
+   * ============================================================
+   * PROVIDER
+   * ============================================================
+   */
 
   return (
     <WishlistContext.Provider
@@ -186,9 +237,11 @@ export function WishlistProvider({
   );
 }
 
-// ==========================================
-// CUSTOM HOOK
-// ==========================================
+/*
+ * ============================================================
+ * CUSTOM HOOK
+ * ============================================================
+ */
 
 export function useWishlist() {
   const context =
@@ -196,7 +249,7 @@ export function useWishlist() {
 
   if (!context) {
     throw new Error(
-      "useWishlist must be used inside WishlistProvider"
+      "useWishlist must be used inside WishlistProvider",
     );
   }
 

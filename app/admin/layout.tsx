@@ -128,7 +128,7 @@ export default function AdminLayout({
           </h1>
 
           <p className="mt-3 text-gray-600">
-            This page is available only to BharatMart administrators.
+            This page is available only to NexCart administrators.
           </p>
 
           <p className="mt-3 text-sm text-gray-500">

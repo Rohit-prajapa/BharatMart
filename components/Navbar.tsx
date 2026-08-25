@@ -2,14 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 
 interface User {
   id?: string;
-  name: string;
+  name?: string;
   email?: string;
   role: "user" | "admin";
 }
@@ -20,13 +24,20 @@ export default function Navbar() {
   const { cartItems } = useCart();
   const { wishlistItems } = useWishlist();
 
-  const [user, setUser] = useState<User | null>(null);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [user, setUser] =
+    useState<User | null>(null);
 
-  // ==========================================
+  const [authLoading, setAuthLoading] =
+    useState(true);
+
+  const [mobileMenuOpen, setMobileMenuOpen] =
+    useState(false);
+
+  const [search, setSearch] = useState("");
+
+  // ============================================================
   // HYDRATION
-  // ==========================================
+  // ============================================================
 
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -34,34 +45,86 @@ export default function Navbar() {
     () => false,
   );
 
-  // ==========================================
+  // ============================================================
   // COUNTS
-  // ==========================================
+  // ============================================================
 
-  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
+  const cartCount = cartItems.reduce(
+    (total, item) =>
+      total + item.quantity,
+    0,
+  );
 
-  const wishlistCount = wishlistItems.length;
+  const wishlistCount =
+    wishlistItems.length;
 
-  // Prevent hydration mismatch
-  const safeCartCount = mounted ? cartCount : 0;
-  const safeWishlistCount = mounted ? wishlistCount : 0;
+  const safeCartCount =
+    mounted ? cartCount : 0;
 
-  // ==========================================
-  // CHECK LOGGED-IN USER
-  // ==========================================
+  const safeWishlistCount =
+    mounted ? wishlistCount : 0;
+
+  // ============================================================
+  // USER HELPERS
+  // ============================================================
+
+  const getUserName = () => {
+    if (!user) {
+      return "User";
+    }
+
+    return (
+      user.name?.trim() ||
+      user.email?.trim() ||
+      "User"
+    );
+  };
+
+  const getUserInitial = () => {
+    return getUserName()
+      .charAt(0)
+      .toUpperCase();
+  };
+
+  const getFirstName = () => {
+    return getUserName().split(" ")[0];
+  };
+
+  // ============================================================
+  // AUTH CHECK
+  // ============================================================
 
   useEffect(() => {
     let cancelled = false;
 
     async function checkUser() {
       try {
-        const response = await fetch("/api/auth/me", {
-          method: "GET",
-          credentials: "include",
-          cache: "no-store",
-        });
+        const response = await fetch(
+          "/api/auth/me",
+          {
+            method: "GET",
+            credentials: "include",
+            cache: "no-store",
+          },
+        );
 
-        const data = await response.json();
+        const contentType =
+          response.headers.get(
+            "content-type",
+          );
+
+        if (
+          !contentType?.includes(
+            "application/json",
+          )
+        ) {
+          throw new Error(
+            "Invalid authentication response",
+          );
+        }
+
+        const data =
+          await response.json();
 
         if (cancelled) {
           return;
@@ -78,7 +141,10 @@ export default function Navbar() {
           setUser(null);
         }
       } catch (error) {
-        console.error("Navbar Auth Error:", error);
+        console.error(
+          "Navbar Auth Error:",
+          error,
+        );
 
         if (!cancelled) {
           setUser(null);
@@ -97,21 +163,71 @@ export default function Navbar() {
     };
   }, []);
 
-  // ==========================================
+  // ============================================================
+  // SEARCH
+  // ============================================================
+
+  const handleSearch = (
+    event: React.FormEvent,
+  ) => {
+    event.preventDefault();
+
+    const value = search.trim();
+
+    if (!value) {
+      router.push("/products");
+      return;
+    }
+
+    setMobileMenuOpen(false);
+
+    router.push(
+      `/products?search=${encodeURIComponent(
+        value,
+      )}`,
+    );
+  };
+
+  // ============================================================
   // LOGOUT
-  // ==========================================
+  // ============================================================
 
   const handleLogout = async () => {
     try {
-      const response = await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
+      const response = await fetch(
+        "/api/auth/logout",
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      );
 
-      const data = await response.json();
+      const contentType =
+        response.headers.get(
+          "content-type",
+        );
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Logout failed");
+      if (
+        !contentType?.includes(
+          "application/json",
+        )
+      ) {
+        throw new Error(
+          "Invalid logout response",
+        );
+      }
+
+      const data =
+        await response.json();
+
+      if (
+        !response.ok ||
+        !data.success
+      ) {
+        throw new Error(
+          data.message ||
+            "Logout failed",
+        );
       }
 
       setUser(null);
@@ -120,325 +236,541 @@ export default function Navbar() {
       router.push("/");
       router.refresh();
     } catch (error) {
-      console.error("Logout Error:", error);
+      console.error(
+        "Logout Error:",
+        error,
+      );
 
-      alert(error instanceof Error ? error.message : "Logout failed");
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Logout failed",
+      );
     }
   };
 
-  // ==========================================
-  // CLOSE MOBILE MENU
-  // ==========================================
+  // ============================================================
+  // CLOSE MENU
+  // ============================================================
 
   const closeMenu = () => {
     setMobileMenuOpen(false);
   };
 
-  return (
-    <nav className="sticky top-0 z-50 bg-black text-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        {/* =====================================
-            MAIN NAVBAR
-        ====================================== */}
+  // ============================================================
+  // UI
+  // ============================================================
 
-        <div className="flex min-h-20 items-center justify-between">
+  return (
+    <nav className="sticky top-0 z-50 w-full border-b border-gray-800 bg-[#131921] text-white shadow-lg">
+      <div className="mx-auto max-w-[1600px] px-3 sm:px-5 lg:px-7">
+
+        {/* ======================================================
+            MAIN NAVBAR
+        ======================================================= */}
+
+        <div className="flex min-h-[70px] items-center gap-3">
+
           {/* LOGO */}
 
           <Link
             href="/"
             onClick={closeMenu}
-            className="text-2xl font-bold tracking-wide"
+            className="group flex shrink-0 items-center"
           >
-            BharatMart
+            <div className="leading-none">
+
+              <div className="text-2xl font-black tracking-tight text-white transition group-hover:text-orange-400 sm:text-3xl">
+                NexCart
+              </div>
+
+              <div className="mt-1 hidden text-[9px] font-bold uppercase tracking-[0.25em] text-orange-400 sm:block">
+                Smart Shopping
+              </div>
+
+            </div>
           </Link>
 
-          {/* ===================================
-              DESKTOP NAVIGATION
-          ==================================== */}
+          {/* DESKTOP SEARCH */}
 
-          <div className="hidden items-center gap-5 lg:flex">
-            <Link href="/" className="transition hover:text-gray-300">
-              Home
-            </Link>
+          <form
+            onSubmit={handleSearch}
+            className="mx-1 hidden min-w-0 flex-1 md:flex"
+          >
+            <div className="flex w-full overflow-hidden rounded-lg border-2 border-transparent bg-white transition focus-within:border-orange-400">
 
-            <Link href="/products" className="transition hover:text-gray-300">
-              Products
-            </Link>
+              <input
+                type="search"
+                value={search}
+                onChange={(event) =>
+                  setSearch(
+                    event.target.value,
+                  )
+                }
+                placeholder="Search products, brands and more..."
+                className="min-w-0 flex-1 bg-white px-4 py-3 text-sm font-medium text-gray-950 outline-none placeholder:text-gray-500"
+              />
 
-            <Link href="/about" className="transition hover:text-gray-300">
-              About
-            </Link>
+              <button
+                type="submit"
+                aria-label="Search"
+                className="flex w-14 shrink-0 items-center justify-center bg-orange-400 text-xl text-gray-950 transition hover:bg-orange-500"
+              >
+                🔍
+              </button>
 
-            {/* MY ORDERS */}
+            </div>
+          </form>
+
+          {/* DESKTOP NAVIGATION */}
+
+          <div className="hidden shrink-0 items-center gap-1 lg:flex">
+
+            {/* ACCOUNT */}
+
+            {!authLoading && user ? (
+              <div className="group relative">
+
+                <Link
+                  href="/profile"
+                  className="flex items-center gap-2 rounded-lg px-3 py-2 transition hover:bg-white/10"
+                >
+
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-400 font-black text-gray-950">
+                    {getUserInitial()}
+                  </div>
+
+                  <div className="hidden xl:block">
+
+                    <p className="text-[10px] text-gray-300">
+                      Hello,
+                    </p>
+
+                    <p className="max-w-[90px] truncate text-sm font-black">
+                      {getFirstName()}
+                    </p>
+
+                  </div>
+
+                </Link>
+
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="flex items-center gap-2 rounded-lg px-3 py-2 transition hover:bg-white/10"
+              >
+
+                <span className="text-2xl">
+                  👤
+                </span>
+
+                <div className="hidden xl:block">
+
+                  <p className="text-[10px] text-gray-300">
+                    Hello, sign in
+                  </p>
+
+                  <p className="text-sm font-black">
+                    Account
+                  </p>
+
+                </div>
+
+              </Link>
+            )}
+
+            {/* ORDERS */}
 
             {user && (
               <Link
                 href="/orders"
-                className="whitespace-nowrap transition hover:text-gray-300"
+                className="rounded-lg px-3 py-3 text-sm font-bold transition hover:bg-white/10"
               >
-                My Orders
+                Orders
               </Link>
             )}
 
-            {/* ===================================
-                ADMIN LINKS
-            ==================================== */}
-
-            {user?.role === "admin" && (
-              <>
-                <Link
-                  href="/admin"
-                  className="rounded-lg bg-yellow-400 px-4 py-2 font-semibold text-black transition hover:bg-yellow-300"
-                >
-                  Dashboard
-                </Link>
-
-                <Link
-                  href="/admin/products"
-                  className="whitespace-nowrap transition hover:text-yellow-300"
-                >
-                  Manage Products
-                </Link>
-
-                <Link
-                  href="/admin/orders"
-                  className="whitespace-nowrap transition hover:text-yellow-300"
-                >
-                  Admin Orders
-                </Link>
-              </>
-            )}
-
-            {/* ===================================
-                WISHLIST
-            ==================================== */}
+            {/* WISHLIST */}
 
             <Link
               href="/wishlist"
-              className="whitespace-nowrap transition hover:text-red-300"
+              className="relative flex items-center gap-1 rounded-lg px-3 py-3 text-sm font-bold transition hover:bg-white/10"
             >
-              ❤️ Wishlist ({safeWishlistCount})
+
+              <span className="text-xl">
+                ❤️
+              </span>
+
+              <span className="hidden xl:inline">
+                Wishlist
+              </span>
+
+              <span className="absolute -right-0.5 -top-0.5 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-pink-500 px-1 text-[10px] font-black text-white">
+                {safeWishlistCount}
+              </span>
+
             </Link>
 
             {/* CART */}
 
             <Link
               href="/cart"
-              className="whitespace-nowrap transition hover:text-gray-300"
+              className="relative flex items-center gap-2 rounded-lg px-3 py-3 transition hover:bg-white/10"
             >
-              🛒 Cart ({safeCartCount})
+
+              <span className="text-2xl">
+                🛒
+              </span>
+
+              <span className="hidden text-sm font-black xl:inline">
+                Cart
+              </span>
+
+              <span className="absolute left-7 top-0 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-black text-white">
+                {safeCartCount}
+              </span>
+
             </Link>
 
-            {/* ===================================
-                AUTH
-            ==================================== */}
-
-            {!authLoading && (
-              <>
-                {user ? (
-                  <>
-                    <span className="whitespace-nowrap text-gray-300">
-                      Hi, {user.name.split(" ")[0]}
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="rounded-lg border border-white px-4 py-2 transition hover:bg-white hover:text-black"
-                    >
-                      Logout
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      href="/login"
-                      className="rounded-lg border border-white px-5 py-2 transition hover:bg-white hover:text-black"
-                    >
-                      Login
-                    </Link>
-
-                    <Link
-                      href="/register"
-                      className="rounded-lg bg-white px-5 py-2 text-black transition hover:bg-gray-200"
-                    >
-                      Register
-                    </Link>
-                  </>
-                )}
-              </>
-            )}
           </div>
 
-          {/* ===================================
-              MOBILE MENU BUTTON
-          ==================================== */}
+          {/* MOBILE SEARCH */}
+
+          <form
+            onSubmit={handleSearch}
+            className="flex min-w-0 flex-1 md:hidden"
+          >
+
+            <div className="flex w-full overflow-hidden rounded-lg border-2 border-transparent bg-white focus-within:border-orange-400">
+
+              <input
+                type="search"
+                value={search}
+                onChange={(event) =>
+                  setSearch(
+                    event.target.value,
+                  )
+                }
+                placeholder="Search..."
+                className="min-w-0 flex-1 bg-white px-3 py-2.5 text-sm font-medium text-gray-950 outline-none placeholder:text-gray-500"
+              />
+
+              <button
+                type="submit"
+                className="flex w-11 shrink-0 items-center justify-center bg-orange-400 text-lg text-gray-950"
+                aria-label="Search"
+              >
+                🔍
+              </button>
+
+            </div>
+
+          </form>
+
+          {/* MOBILE MENU BUTTON */}
 
           <button
             type="button"
-            onClick={() => setMobileMenuOpen((previous) => !previous)}
-            className="rounded-lg border border-gray-700 p-2 lg:hidden"
+            onClick={() =>
+              setMobileMenuOpen(
+                (previous) =>
+                  !previous,
+              )
+            }
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-gray-600 transition hover:bg-white/10 lg:hidden"
             aria-label="Toggle navigation menu"
+            aria-expanded={
+              mobileMenuOpen
+            }
           >
-            <span className="text-2xl">{mobileMenuOpen ? "✕" : "☰"}</span>
+            <span className="text-xl">
+              {mobileMenuOpen
+                ? "✕"
+                : "☰"}
+            </span>
           </button>
+
         </div>
 
-        {/* =====================================
-            MOBILE NAVIGATION
-        ====================================== */}
+        {/* ======================================================
+            SECOND NAVIGATION BAR
+        ======================================================= */}
+
+        <div className="hidden border-t border-white/10 py-2 lg:block">
+
+          <div className="flex items-center gap-1">
+
+            <Link
+              href="/"
+              className="rounded-md px-3 py-2 text-xs font-bold transition hover:bg-white/10"
+            >
+              🏠 Home
+            </Link>
+
+            <Link
+              href="/products"
+              className="rounded-md px-3 py-2 text-xs font-bold transition hover:bg-white/10"
+            >
+              🛍️ Products
+            </Link>
+
+            <Link
+              href="/about"
+              className="rounded-md px-3 py-2 text-xs font-bold transition hover:bg-white/10"
+            >
+              About
+            </Link>
+
+            <Link
+              href="/products"
+              className="rounded-md px-3 py-2 text-xs font-bold transition hover:bg-white/10"
+            >
+              Today&apos;s Deals
+            </Link>
+
+            <Link
+              href="/products"
+              className="rounded-md px-3 py-2 text-xs font-bold transition hover:bg-white/10"
+            >
+              Best Sellers
+            </Link>
+
+            {/* ADMIN */}
+
+            {user?.role === "admin" && (
+              <div className="ml-auto flex items-center gap-1">
+
+                <Link
+                  href="/admin"
+                  className="rounded-md bg-yellow-400 px-3 py-2 text-xs font-black text-gray-950 transition hover:bg-yellow-300"
+                >
+                  👑 Dashboard
+                </Link>
+
+                <Link
+                  href="/admin/products"
+                  className="rounded-md px-3 py-2 text-xs font-bold transition hover:bg-white/10"
+                >
+                  Manage Products
+                </Link>
+
+                <Link
+                  href="/admin/orders"
+                  className="rounded-md px-3 py-2 text-xs font-bold transition hover:bg-white/10"
+                >
+                  Admin Orders
+                </Link>
+
+              </div>
+            )}
+
+          </div>
+
+        </div>
+
+        {/* ======================================================
+            MOBILE MENU
+        ======================================================= */}
 
         {mobileMenuOpen && (
-          <div className="border-t border-gray-800 py-5 lg:hidden">
-            <div className="flex flex-col gap-3">
-              {/* HOME */}
+          <div className="border-t border-gray-700 py-4 lg:hidden">
+
+            <div className="flex flex-col gap-1">
 
               <Link
                 href="/"
                 onClick={closeMenu}
-                className="rounded-lg px-3 py-2 hover:bg-gray-900"
+                className="rounded-lg px-4 py-3 text-sm font-bold transition hover:bg-white/10"
               >
-                Home
+                🏠 Home
               </Link>
-
-              {/* PRODUCTS */}
 
               <Link
                 href="/products"
                 onClick={closeMenu}
-                className="rounded-lg px-3 py-2 hover:bg-gray-900"
+                className="rounded-lg px-4 py-3 text-sm font-bold transition hover:bg-white/10"
               >
-                Products
+                🛍️ Products
               </Link>
-
-              {/* ABOUT */}
 
               <Link
                 href="/about"
                 onClick={closeMenu}
-                className="rounded-lg px-3 py-2 hover:bg-gray-900"
+                className="rounded-lg px-4 py-3 text-sm font-bold transition hover:bg-white/10"
               >
-                About
+                ℹ️ About
               </Link>
 
-              {/* MY ORDERS */}
+              <Link
+                href="/products"
+                onClick={closeMenu}
+                className="rounded-lg px-4 py-3 text-sm font-bold transition hover:bg-white/10"
+              >
+                🔥 Today&apos;s Deals
+              </Link>
+
+              {/* PROFILE */}
+
+              {user && (
+                <Link
+                  href="/profile"
+                  onClick={closeMenu}
+                  className="rounded-lg px-4 py-3 text-sm font-bold transition hover:bg-white/10"
+                >
+                  👤 My Profile
+                </Link>
+              )}
+
+              {/* ORDERS */}
 
               {user && (
                 <Link
                   href="/orders"
                   onClick={closeMenu}
-                  className="rounded-lg px-3 py-2 hover:bg-gray-900"
+                  className="rounded-lg px-4 py-3 text-sm font-bold transition hover:bg-white/10"
                 >
-                  My Orders
+                  📦 My Orders
                 </Link>
               )}
 
-              {/* =================================
-                  ADMIN MOBILE MENU
-              ================================== */}
-
-              {user?.role === "admin" && (
-                <div className="my-2 border-y border-gray-800 py-4">
-                  <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-yellow-400">
-                    Admin
-                  </p>
-
-                  <div className="flex flex-col gap-2">
-                    <Link
-                      href="/admin"
-                      onClick={closeMenu}
-                      className="rounded-lg bg-yellow-400 px-3 py-2 font-semibold text-black"
-                    >
-                      Dashboard
-                    </Link>
-
-                    <Link
-                      href="/admin/products"
-                      onClick={closeMenu}
-                      className="rounded-lg px-3 py-2 hover:bg-gray-900"
-                    >
-                      Manage Products
-                    </Link>
-
-                    <Link
-                      href="/admin/orders"
-                      onClick={closeMenu}
-                      className="rounded-lg px-3 py-2 hover:bg-gray-900"
-                    >
-                      Admin Orders
-                    </Link>
-                  </div>
-                </div>
-              )}
-
-              {/* =================================
-                  WISHLIST
-              ================================== */}
+              {/* WISHLIST */}
 
               <Link
                 href="/wishlist"
                 onClick={closeMenu}
-                className="rounded-lg px-3 py-2 hover:bg-gray-900"
+                className="flex items-center justify-between rounded-lg px-4 py-3 text-sm font-bold transition hover:bg-white/10"
               >
-                ❤️ Wishlist ({safeWishlistCount})
+
+                <span>
+                  ❤️ Wishlist
+                </span>
+
+                <span className="rounded-full bg-pink-500 px-2.5 py-1 text-xs font-black">
+                  {safeWishlistCount}
+                </span>
+
               </Link>
 
-              {/* =================================
-                  CART
-              ================================== */}
+              {/* CART */}
 
               <Link
                 href="/cart"
                 onClick={closeMenu}
-                className="rounded-lg px-3 py-2 hover:bg-gray-900"
+                className="flex items-center justify-between rounded-lg px-4 py-3 text-sm font-bold transition hover:bg-white/10"
               >
-                🛒 Cart ({safeCartCount})
+
+                <span>
+                  🛒 Cart
+                </span>
+
+                <span className="rounded-full bg-orange-500 px-2.5 py-1 text-xs font-black">
+                  {safeCartCount}
+                </span>
+
               </Link>
 
-              {/* =================================
-                  AUTH MOBILE
-              ================================== */}
+              {/* ADMIN */}
 
-              {!authLoading && (
-                <>
-                  {user ? (
-                    <div className="mt-2 border-t border-gray-800 pt-4">
-                      <p className="mb-4 px-3 text-gray-300">
-                        Hi, {user.name.split(" ")[0]}
+              {user?.role === "admin" && (
+                <div className="my-2 border-y border-gray-700 py-3">
+
+                  <p className="mb-2 px-4 text-[10px] font-black uppercase tracking-widest text-yellow-400">
+                    Admin Panel
+                  </p>
+
+                  <Link
+                    href="/admin"
+                    onClick={closeMenu}
+                    className="mx-1 block rounded-lg bg-yellow-400 px-4 py-3 text-sm font-black text-gray-950"
+                  >
+                    👑 Dashboard
+                  </Link>
+
+                  <Link
+                    href="/admin/products"
+                    onClick={closeMenu}
+                    className="block rounded-lg px-4 py-3 text-sm font-bold transition hover:bg-white/10"
+                  >
+                    📦 Manage Products
+                  </Link>
+
+                  <Link
+                    href="/admin/orders"
+                    onClick={closeMenu}
+                    className="block rounded-lg px-4 py-3 text-sm font-bold transition hover:bg-white/10"
+                  >
+                    🧾 Admin Orders
+                  </Link>
+
+                </div>
+              )}
+
+              {/* LOGGED-IN USER */}
+
+              {!authLoading && user && (
+                <div className="mt-2 border-t border-gray-700 pt-4">
+
+                  <div className="mb-4 flex items-center gap-3 px-4">
+
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-orange-400 font-black text-gray-950">
+                      {getUserInitial()}
+                    </div>
+
+                    <div className="min-w-0">
+
+                      <p className="text-xs text-gray-400">
+                        Welcome back
                       </p>
 
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="w-full rounded-lg border border-white px-5 py-3 font-medium transition hover:bg-white hover:text-black"
-                      >
-                        Logout
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="mt-2 grid grid-cols-2 gap-3 border-t border-gray-800 pt-4">
-                      <Link
-                        href="/login"
-                        onClick={closeMenu}
-                        className="rounded-lg border border-white px-5 py-3 text-center"
-                      >
-                        Login
-                      </Link>
+                      <p className="truncate text-sm font-black text-white">
+                        {getUserName()}
+                      </p>
 
-                      <Link
-                        href="/register"
-                        onClick={closeMenu}
-                        className="rounded-lg bg-white px-5 py-3 text-center text-black"
-                      >
-                        Register
-                      </Link>
                     </div>
-                  )}
-                </>
+
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full rounded-lg border border-gray-500 px-5 py-3 text-sm font-bold transition hover:border-white hover:bg-white hover:text-gray-950"
+                  >
+                    Logout
+                  </button>
+
+                </div>
               )}
+
+              {/* GUEST */}
+
+              {!authLoading && !user && (
+                <div className="mt-3 grid grid-cols-2 gap-3 border-t border-gray-700 pt-4">
+
+                  <Link
+                    href="/login"
+                    onClick={closeMenu}
+                    className="rounded-lg border border-white px-5 py-3 text-center text-sm font-bold transition hover:bg-white hover:text-gray-950"
+                  >
+                    Login
+                  </Link>
+
+                  <Link
+                    href="/register"
+                    onClick={closeMenu}
+                    className="rounded-lg bg-orange-500 px-5 py-3 text-center text-sm font-black text-white transition hover:bg-orange-600"
+                  >
+                    Register
+                  </Link>
+
+                </div>
+              )}
+
             </div>
+
           </div>
         )}
+
       </div>
     </nav>
   );
